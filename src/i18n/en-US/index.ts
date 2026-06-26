@@ -1,0 +1,33 @@
+export default {
+  menu: {
+    home: 'Home',
+    homeCaption: 'Initial page',
+    routine: 'Routine',
+    routineCaption: 'Exercises and videos',
+    metronome: 'Metronome',
+    metronomeCaption: 'Animated metronome',
+  },
+  auth: {
+    login: 'Login',
+    register: 'Register',
+    logout: 'Logout',
+    myAccount: 'My Account',
+  },
+  login: {
+    welcome: 'Welcome',
+    subtitle: 'Log in to access your singing routines',
+    email: 'Email',
+    emailRequired: 'Email is required',
+    emailInvalid: 'Enter a valid email address',
+    password: 'Password',
+    passwordRequired: 'Password is required',
+    passwordMinLength: 'Password must be at least 6 characters long',
+    noAccount: "Don't have an account?",
+    signUp: 'Sign up',
+    success: 'Login successful! ✨',
+    errorInvalidCredentials: 'Incorrect email or password.',
+    errorTooManyRequests: 'Access temporarily blocked due to too many attempts.',
+    errorDefault: 'Failed to authenticate. Try again.',
+  },
+  title: 'Singing Routine',
+};

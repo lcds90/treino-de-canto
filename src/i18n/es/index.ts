@@ -1,0 +1,33 @@
+export default {
+  menu: {
+    home: 'Inicio',
+    homeCaption: 'Página inicial',
+    routine: 'Rutina',
+    routineCaption: 'Ejercicios y videos',
+    metronome: 'Metrónomo',
+    metronomeCaption: 'Metrónomo animado',
+  },
+  auth: {
+    login: 'Iniciar Sesión',
+    register: 'Registrarse',
+    logout: 'Cerrar Sesión',
+    myAccount: 'Mi Cuenta',
+  },
+  login: {
+    welcome: 'Bienvenido',
+    subtitle: 'Inicie sesión para acceder a sus rutinas de canto',
+    email: 'Correo electrónico',
+    emailRequired: 'El correo electrónico é obligatorio',
+    emailInvalid: 'Ingrese un correo electrónico válido',
+    password: 'Contraseña',
+    passwordRequired: 'La contraseña es obligatoria',
+    passwordMinLength: 'La contraseña debe tener al menos 6 caracteres',
+    noAccount: '¿No tiene una cuenta?',
+    signUp: 'Regístrese',
+    success: '¡Inicio de sesión exitoso! ✨',
+    errorInvalidCredentials: 'Correo electrónico o contraseña incorrectos.',
+    errorTooManyRequests: 'Acceso bloqueado temporalmente debido a demasiados intentos.',
+    errorDefault: 'Fallo al autenticar. Inténtelo de nuevo.',
+  },
+  title: 'Rutina de Canto',
+};
