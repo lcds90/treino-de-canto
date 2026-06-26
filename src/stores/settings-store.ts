@@ -2,7 +2,8 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { setCssVar, Dark } from 'quasar';
-import { settingsService } from 'src/services'; // <-- Importa o serviço
+import { settingsService } from 'src/services';
+import { i18n } from 'src/boot/i18n';
 
 export const DEFAULT_COLORS: Record<string, string> = {
   primary: '#1976D2',
@@ -19,6 +20,7 @@ export const DEFAULT_COLORS: Record<string, string> = {
 export const useSettingsStore = defineStore('settings', () => {
   // --- STATE ---
   const isDark = ref(false);
+  const language = ref('pt-BR');
   const appTitle = ref('Rotina de Canto 🎤');
   const appDescription = ref('Seu painel de evolução vocal.');
   const workoutTitle = ref('🎧 Hora de Soltar a Voz! 🎶');
@@ -41,10 +43,15 @@ export const useSettingsStore = defineStore('settings', () => {
     for (const [name, hex] of Object.entries(themeColors.value)) {
       setCssVar(name, hex);
     }
+    // Sincroniza o idioma do vue-i18n com o estado global do store
+    if (i18n && i18n.global) {
+      i18n.global.locale.value = language.value;
+    }
   };
 
   const loadDataIntoState = (data: any) => {
     isDark.value = data.isDark ?? false;
+    language.value = data.language ?? localStorage.getItem('app-locale') ?? 'pt-BR';
     appTitle.value = data.appTitle ?? 'Rotina de Canto 🎤';
     appDescription.value = data.appDescription ?? 'Seu painel de evolução vocal.';
     workoutTitle.value = data.workoutTitle ?? '🎧 Hora de Soltar a Voz! 🎶';
@@ -89,6 +96,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const saveToStorage = () => {
     const dataToSave = {
       isDark: isDark.value,
+      language: language.value,
       appTitle: appTitle.value,
       appDescription: appDescription.value,
       workoutTitle: workoutTitle.value,
@@ -98,8 +106,9 @@ export const useSettingsStore = defineStore('settings', () => {
       themeColors: themeColors.value,
     };
 
-    // 1. App fica rápido: Salva local e aplica CSS na hora
+    // 1. App fica rápido: Salva local e aplica CSS/Idioma na hora
     localStorage.setItem('app_settings', JSON.stringify(dataToSave));
+    localStorage.setItem('app-locale', language.value);
     applySettings();
 
     // 2. Firebase fica seguro: Cancela o timer anterior se existir e cria um novo
@@ -117,6 +126,11 @@ export const useSettingsStore = defineStore('settings', () => {
 
   const toggleDarkMode = (val: boolean) => {
     isDark.value = val;
+    saveToStorage();
+  };
+
+  const updateLanguage = (lang: string) => {
+    language.value = lang;
     saveToStorage();
   };
 
@@ -153,6 +167,7 @@ export const useSettingsStore = defineStore('settings', () => {
 
   return {
     isDark,
+    language,
     appTitle,
     appDescription,
     workoutTitle,
@@ -163,6 +178,7 @@ export const useSettingsStore = defineStore('settings', () => {
     isLoading,
     initSettings,
     toggleDarkMode,
+    updateLanguage,
     updateAppMeta,
     updateWorkoutMeta,
     updateColor,

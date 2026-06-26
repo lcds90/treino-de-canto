@@ -43,20 +43,20 @@
       </transition>
       <div class="row justify-center items-center">
         <q-btn
-        ref="btnRef"
-        color="secondary"
-        text-color="white"
-        size="xl"
-        rounded
-        unelevated
-        class="study-btn shadow-4"
-        @click="startStudy"
-        v-test="'start-study-btn'"
-      >
-        <span class="text-weight-bold text-h6">
-         {{ workoutStore.hasTrainedToday ? 'Treinar Novamente' : 'Começar Treino' }} 🚀
-        </span>
-      </q-btn>
+          ref="btnRef"
+          color="secondary"
+          text-color="white"
+          size="xl"
+          rounded
+          unelevated
+          class="study-btn shadow-4"
+          @click="startStudy"
+          v-test="'start-study-btn'"
+        >
+          <span class="text-weight-bold text-h6">
+            {{ workoutStore.hasTrainedToday ? 'Treinar Novamente' : 'Começar Treino' }} 🚀
+          </span>
+        </q-btn>
       </div>
     </div>
 

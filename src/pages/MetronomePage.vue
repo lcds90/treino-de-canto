@@ -146,11 +146,10 @@
           <!-- STATE 2: ACTIVE PLAYING MODE -->
           <div v-else key="active" class="q-gutter-y-sm text-center">
             <div class="text-center">
-              <h2 class="text-h5 text-weight-bolder text-primary q-my-xs">
-                Sessão em Andamento
-              </h2>
+              <h2 class="text-h5 text-weight-bolder text-primary q-my-xs">Sessão em Andamento</h2>
               <div class="text-caption text-grey-6">
-                Andamento: <span class="text-weight-bold text-secondary font-monospace">{{ bpm }} BPM</span>
+                Andamento:
+                <span class="text-weight-bold text-secondary font-monospace">{{ bpm }} BPM</span>
               </div>
             </div>
 
@@ -177,7 +176,12 @@
             <!-- Traditional Mechanical Metronome SVG Visualizer -->
             <div class="pendulum-outer-container relative-position q-py-sm">
               <div class="pendulum-container flex justify-center items-center">
-                <svg width="200" height="150" viewBox="0 0 200 150" class="mechanical-metronome-svg">
+                <svg
+                  width="200"
+                  height="150"
+                  viewBox="0 0 200 150"
+                  class="mechanical-metronome-svg"
+                >
                   <!-- Outer Body Shadow -->
                   <path
                     d="M 60,10 L 140,10 L 175,135 L 25,135 Z"
@@ -206,7 +210,7 @@
                     ref="glowPlateRef"
                     d="M 75,20 L 125,20 L 145,120 L 55,120 Z"
                     fill="var(--q-primary)"
-                    style="opacity: 0; mix-blend-mode: color-dodge;"
+                    style="opacity: 0; mix-blend-mode: color-dodge"
                   />
 
                   <!-- Scale markings / ticks -->
@@ -255,7 +259,14 @@
                   </g>
 
                   <!-- Brass Pivot Cap (Base of pendulum) -->
-                  <circle cx="100" cy="115" r="7" fill="url(#metalGradient)" stroke="#424242" stroke-width="1" />
+                  <circle
+                    cx="100"
+                    cy="115"
+                    r="7"
+                    fill="url(#metalGradient)"
+                    stroke="#424242"
+                    stroke-width="1"
+                  />
                   <circle cx="100" cy="115" r="3" fill="#212121" />
 
                   <!-- Bottom base plate -->
@@ -347,13 +358,7 @@
               </q-btn>
 
               <!-- Stop (Returns to Configuration Mode) -->
-              <q-btn
-                round
-                size="lg"
-                color="negative"
-                icon="stop"
-                @click="handleStop"
-              >
+              <q-btn round size="lg" color="negative" icon="stop" @click="handleStop">
                 <q-tooltip>Parar e Configurar</q-tooltip>
               </q-btn>
             </div>
@@ -453,7 +458,9 @@ watch([presetMinutes, customMinutes, customSeconds], () => {
 // Initialize AudioContext lazily on user gesture
 const initAudio = () => {
   if (!audioContext) {
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) {
       console.warn('Web Audio API is not supported in this browser');
       return;
@@ -571,7 +578,7 @@ const startMetronome = () => {
       // Snapping is fine because config view is fading out
       gsap.set(swingingArmRef.value, {
         rotation: 28,
-        svgOrigin: '100 115'
+        svgOrigin: '100 115',
       });
     } else {
       // Smoothly swing from current position (0) to starting position (28)
@@ -580,7 +587,7 @@ const startMetronome = () => {
         duration: 0.15,
         ease: 'power1.out',
         svgOrigin: '100 115',
-        overwrite: 'auto'
+        overwrite: 'auto',
       });
     }
   }
@@ -604,7 +611,7 @@ const stopMetronome = () => {
       duration: 0.3,
       ease: 'power2.out',
       svgOrigin: '100 115',
-      overwrite: 'auto'
+      overwrite: 'auto',
     });
   }
   if (glowPlateRef.value) {
