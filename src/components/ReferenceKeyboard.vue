@@ -29,7 +29,10 @@
           >
             <q-tooltip>Descer uma oitava</q-tooltip>
           </q-btn>
-          <div class="text-weight-bold text-subtitle2 text-grey-8" :class="{ 'text-grey-3': $q.dark.isActive }">
+          <div
+            class="text-weight-bold text-subtitle2 text-grey-8"
+            :class="{ 'text-grey-3': $q.dark.isActive }"
+          >
             Oitavas: C{{ baseOctave }} - B{{ baseOctave + 1 }}
           </div>
           <q-btn
@@ -64,13 +67,14 @@
             :class="{
               'large-white-key': large,
               'in-range': isKeyInRange(key.midi),
-              'active-midi': activeMidiNotes.has(key.midi)
+              'active-midi': activeMidiNotes.has(key.midi),
             }"
             @mousedown="play(key.frequency)"
           >
             <div class="key-label column items-center" :class="{ 'large-key-label': large }">
               <div>
-                {{ key.name.split(' ')[0] }}<sub class="octave-sub">{{ key.name.split(' ')[1] }}</sub>
+                {{ key.name.split(' ')[0]
+                }}<sub class="octave-sub">{{ key.name.split(' ')[1] }}</sub>
               </div>
               <span v-if="large" class="shortcut-hint">
                 {{ getShortcutForWhiteKey(idx) }}
@@ -86,14 +90,18 @@
             :class="{
               'large-black-key': large,
               'in-range': isKeyInRange(key.midi),
-              'active-midi': activeMidiNotes.has(key.midi)
+              'active-midi': activeMidiNotes.has(key.midi),
             }"
             :style="{ left: `calc(100% / 14 * ${key.whiteIndex})` }"
             @mousedown="play(key.frequency)"
           >
-            <div class="key-label-black column items-center" :class="{ 'large-key-label-black': large }">
+            <div
+              class="key-label-black column items-center"
+              :class="{ 'large-key-label-black': large }"
+            >
               <div>
-                {{ key.name.split(' ')[0] }}<sub class="octave-sub">{{ key.name.split(' ')[1] }}</sub>
+                {{ key.name.split(' ')[0]
+                }}<sub class="octave-sub">{{ key.name.split(' ')[1] }}</sub>
               </div>
               <span v-if="large" class="shortcut-hint-black">
                 {{ getShortcutForBlackKey(idx) }}
@@ -111,7 +119,12 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { useSettingsStore } from 'src/stores/settings-store';
 import { audioSynthesizer } from 'src/services/audio-synthesizer';
-import { VOCAL_RANGES, getFrequencyFromMidi, getNoteNameFromMidi, type VocalRangeInfo } from 'src/services';
+import {
+  VOCAL_RANGES,
+  getFrequencyFromMidi,
+  getNoteNameFromMidi,
+  type VocalRangeInfo,
+} from 'src/services';
 
 const props = defineProps<{
   hideClose?: boolean;
@@ -156,7 +169,10 @@ const pressedKeys = ref<Set<string>>(new Set());
 
 const handleKeyDown = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement;
-  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+  if (
+    target &&
+    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+  ) {
     return;
   }
 
@@ -164,9 +180,8 @@ const handleKeyDown = (event: KeyboardEvent) => {
   if (KEY_MAP[key] && !pressedKeys.value.has(key)) {
     pressedKeys.value.add(key);
     const mapping = KEY_MAP[key];
-    const targetKey = mapping.type === 'white' 
-      ? whiteKeys.value[mapping.index] 
-      : blackKeys.value[mapping.index];
+    const targetKey =
+      mapping.type === 'white' ? whiteKeys.value[mapping.index] : blackKeys.value[mapping.index];
 
     if (targetKey) {
       activeMidiNotes.value.add(targetKey.midi);
@@ -181,9 +196,8 @@ const handleKeyUp = (event: KeyboardEvent) => {
     pressedKeys.value.delete(key);
     const mapping = KEY_MAP[key];
     if (!mapping) return;
-    const targetKey = mapping.type === 'white' 
-      ? whiteKeys.value[mapping.index] 
-      : blackKeys.value[mapping.index];
+    const targetKey =
+      mapping.type === 'white' ? whiteKeys.value[mapping.index] : blackKeys.value[mapping.index];
 
     if (targetKey) {
       activeMidiNotes.value.delete(targetKey.midi);
@@ -266,7 +280,7 @@ watch(
       baseOctave.value = Math.floor(info.defaultStartMidi / 12) - 1;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const vocalRangeInfo = computed<VocalRangeInfo>(() => {
@@ -381,7 +395,9 @@ const play = (freq: number) => {
   width: 490px;
   height: 130px;
   user-select: none;
-  transition: width 0.3s ease, height 0.3s ease;
+  transition:
+    width 0.3s ease,
+    height 0.3s ease;
 }
 
 .piano.large-piano {
@@ -406,7 +422,9 @@ const play = (freq: number) => {
   justify-content: center;
   padding-bottom: 8px;
   box-shadow: inset 0 -3px 0 #ededed;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .white-key.large-white-key {

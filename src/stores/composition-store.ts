@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
-import type { Composition, Section, SectionVersion, SectionType } from 'src/components/models';
+import type { Composition, Section, SectionVersion, SectionType, StructureDefinition } from 'src/components/models';
 import { compositionService } from 'src/services';
 
 export const useCompositionStore = defineStore('composition', () => {
@@ -56,6 +56,14 @@ export const useCompositionStore = defineStore('composition', () => {
           OUTRO: '#5C6BC0',
         },
         sections: [],
+        structures: [
+          { id: 'INTRO', name: 'Introdução', color: '#78909C', isBuiltin: true },
+          { id: 'VERSE', name: 'Verso', color: '#42A5F5', isBuiltin: true },
+          { id: 'PRE_CHORUS', name: 'Pré-Refrão', color: '#26A69A', isBuiltin: true },
+          { id: 'CHORUS', name: 'Refrão', color: '#EF5350', isBuiltin: true },
+          { id: 'BRIDGE', name: 'Ponte', color: '#AB47BC', isBuiltin: true },
+          { id: 'OUTRO', name: 'Finalização', color: '#5C6BC0', isBuiltin: true },
+        ],
       };
       const created = await compositionService.create(newComp);
       compositions.value.push(created);
@@ -177,7 +185,7 @@ export const useCompositionStore = defineStore('composition', () => {
 
     section.versions = section.versions.filter((v) => v.id !== versionId);
     if (section.activeVersionId === versionId) {
-      section.activeVersionId = section.versions[0].id;
+      section.activeVersionId = section.versions[0]!.id;
     }
   };
 
@@ -244,7 +252,54 @@ export const useCompositionStore = defineStore('composition', () => {
   const updateColorMap = (type: SectionType, color: string) => {
     if (!activeComposition.value) return;
     activeComposition.value.colorMap[type] = color;
+    // Sync into structures color too
+    const struct = activeComposition.value.structures?.find((s) => s.id === type);
+    if (struct) struct.color = color;
   };
+
+  // ── Structure Management ──
+
+  const ensureStructures = () => {
+    if (!activeComposition.value) return;
+    if (!activeComposition.value.structures) {
+      activeComposition.value.structures = [
+        { id: 'INTRO', name: 'Introdução', color: '#78909C', isBuiltin: true },
+        { id: 'VERSE', name: 'Verso', color: '#42A5F5', isBuiltin: true },
+        { id: 'PRE_CHORUS', name: 'Pré-Refrão', color: '#26A69A', isBuiltin: true },
+        { id: 'CHORUS', name: 'Refrão', color: '#EF5350', isBuiltin: true },
+        { id: 'BRIDGE', name: 'Ponte', color: '#AB47BC', isBuiltin: true },
+        { id: 'OUTRO', name: 'Finalização', color: '#5C6BC0', isBuiltin: true },
+      ];
+    }
+  };
+
+  const addStructure = (name: string, color: string) => {
+    if (!activeComposition.value) return;
+    ensureStructures();
+    const id = `CUSTOM_${Date.now()}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+    const struct: StructureDefinition = { id, name, color, isBuiltin: false };
+    activeComposition.value.structures.push(struct);
+    activeComposition.value.colorMap[id] = color;
+  };
+
+  const updateStructure = (id: string, changes: Partial<Pick<StructureDefinition, 'name' | 'color'>>) => {
+    if (!activeComposition.value) return;
+    ensureStructures();
+    const struct = activeComposition.value.structures.find((s) => s.id === id);
+    if (!struct) return;
+    if (changes.name !== undefined) struct.name = changes.name;
+    if (changes.color !== undefined) {
+      struct.color = changes.color;
+      activeComposition.value.colorMap[id] = changes.color;
+    }
+  };
+
+  const deleteStructure = (id: string) => {
+    if (!activeComposition.value) return;
+    activeComposition.value.structures = activeComposition.value.structures.filter((s) => s.id !== id);
+    delete activeComposition.value.colorMap[id];
+  };
+
 
   return {
     compositions,
@@ -267,5 +322,8 @@ export const useCompositionStore = defineStore('composition', () => {
     updateSectionChords,
     uploadVersionAudio,
     updateColorMap,
+    addStructure,
+    updateStructure,
+    deleteStructure,
   };
 });

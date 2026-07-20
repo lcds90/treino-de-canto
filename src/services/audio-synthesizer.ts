@@ -2,8 +2,15 @@
 
 export class AudioSynthesizer {
   private audioCtx: AudioContext | null = null;
-  private activeSources: { oscs: OscillatorNode[]; masterGain: GainNode; filterNode?: BiquadFilterNode }[] = [];
-  private midiActiveSources: Map<number, { oscs: OscillatorNode[]; masterGain: GainNode; filterNode?: BiquadFilterNode }> = new Map();
+  private activeSources: {
+    oscs: OscillatorNode[];
+    masterGain: GainNode;
+    filterNode?: BiquadFilterNode;
+  }[] = [];
+  private midiActiveSources: Map<
+    number,
+    { oscs: OscillatorNode[]; masterGain: GainNode; filterNode?: BiquadFilterNode }
+  > = new Map();
 
   private init() {
     if (!this.audioCtx) {
@@ -38,11 +45,11 @@ export class AudioSynthesizer {
 
     // Harmônicos com Ondas Senoidais Puras (evita som estalado/retro de sintetizador)
     const harmonics = [
-      { ratio: 1, gain: 0.6 },   // Fundamental
-      { ratio: 2, gain: 0.22 },  // Oitava
-      { ratio: 3, gain: 0.12 },  // Quinta
-      { ratio: 4, gain: 0.05 },  // Segunda oitava
-      { ratio: 5, gain: 0.02 }   // Terceira
+      { ratio: 1, gain: 0.6 }, // Fundamental
+      { ratio: 2, gain: 0.22 }, // Oitava
+      { ratio: 3, gain: 0.12 }, // Quinta
+      { ratio: 4, gain: 0.05 }, // Segunda oitava
+      { ratio: 5, gain: 0.02 }, // Terceira
     ];
 
     const oscs: OscillatorNode[] = [];
@@ -109,7 +116,7 @@ export class AudioSynthesizer {
       { ratio: 2, gain: 0.22 },
       { ratio: 3, gain: 0.12 },
       { ratio: 4, gain: 0.05 },
-      { ratio: 5, gain: 0.02 }
+      { ratio: 5, gain: 0.02 },
     ];
 
     const oscs: OscillatorNode[] = [];

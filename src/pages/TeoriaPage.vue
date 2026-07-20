@@ -1,10 +1,15 @@
 <template>
-  <q-page class="flex justify-center bg-grey-1 text-grey-9 q-py-xl" :class="{ 'bg-grey-10 text-white': $q.dark.isActive }">
+  <q-page
+    class="flex justify-center bg-grey-1 text-grey-9 q-py-xl"
+    :class="{ 'bg-grey-10 text-white': $q.dark.isActive }"
+  >
     <div class="row max-width-container q-col-gutter-lg q-px-md">
-      
       <!-- Sidebar de Navegação -->
       <div class="col-12 col-md-3">
-        <q-card class="sticky-sidebar border-radius-16 shadow-3 glass-card" :dark="$q.dark.isActive">
+        <q-card
+          class="sticky-sidebar border-radius-16 shadow-3 glass-card"
+          :dark="$q.dark.isActive"
+        >
           <q-card-section>
             <div class="text-h6 text-weight-bold text-primary flex items-center q-mb-md">
               <q-icon name="menu_book" class="q-mr-xs" />
@@ -23,7 +28,11 @@
                 @click="scrollToSection(sec.id)"
               >
                 <q-item-section avatar style="min-width: auto; padding-right: 12px">
-                  <q-icon :name="sec.icon" :color="activeSection === sec.id ? 'primary' : 'grey-7'" size="sm" />
+                  <q-icon
+                    :name="sec.icon"
+                    :color="activeSection === sec.id ? 'primary' : 'grey-7'"
+                    size="sm"
+                  />
                 </q-item-section>
                 <q-item-section>{{ sec.title }}</q-item-section>
               </q-item>
@@ -34,60 +43,85 @@
 
       <!-- Conteúdo Detalhado -->
       <div class="col-12 col-md-9 q-gutter-y-lg">
-        
         <!-- INTRODUÇÃO -->
         <section id="introducao" class="scroll-target">
           <q-card class="border-radius-16 shadow-2 text-left" :dark="$q.dark.isActive">
             <div class="card-gradient-header q-pa-lg text-white">
               <div class="text-h4 text-weight-bold">O Silêncio na Música 𝄾</div>
-              <div class="text-subtitle1 opacity-80">Por que a ausência de som é o alicerce do canto</div>
+              <div class="text-subtitle1 opacity-80">
+                Por que a ausência de som é o alicerce do canto
+              </div>
             </div>
             <q-card-section class="q-pa-lg text-body1 line-height-18">
               <p>
-                Na música, <strong>o silêncio não é a ausência de arte, mas sim uma de suas partes mais cruciais</strong>. Um compasso sem pausas seria como um texto sem pontos, vírgulas ou parágrafos: uma massa ininterrupta de som, impossível de compreender ou saborear. As figuras de silêncio (chamadas tecnicamente de <strong>pausas</strong>) delimitam o ritmo, criam tensão dramática e definem a pulsação.
+                Na música,
+                <strong
+                  >o silêncio não é a ausência de arte, mas sim uma de suas partes mais
+                  cruciais</strong
+                >. Um compasso sem pausas seria como um texto sem pontos, vírgulas ou parágrafos:
+                uma massa ininterrupta de som, impossível de compreender ou saborear. As figuras de
+                silêncio (chamadas tecnicamente de <strong>pausas</strong>) delimitam o ritmo, criam
+                tensão dramática e definem a pulsação.
               </p>
               <div class="row q-col-gutter-md q-my-md">
                 <div class="col-12 col-sm-6">
                   <q-card flat bordered class="bg-primary-light-alpha border-radius-12 q-pa-md">
-                    <div class="text-subtitle1 text-weight-bold text-primary q-mb-xs">🌬️ Respiração Diafragmática</div>
-                    <p class="text-caption text-grey-8" :class="{ 'text-grey-3': $q.dark.isActive }">
-                      Para nós, cantores, a pausa é o momento sagrado da inspiração. É nesse breve intervalo que relaxamos o diafragma e realizamos a reposição de ar sem pressa, preparando as pregas vocais para a próxima frase musical.
+                    <div class="text-subtitle1 text-weight-bold text-primary q-mb-xs">
+                      🌬️ Respiração Diafragmática
+                    </div>
+                    <p
+                      class="text-caption text-grey-8"
+                      :class="{ 'text-grey-3': $q.dark.isActive }"
+                    >
+                      Para nós, cantores, a pausa é o momento sagrado da inspiração. É nesse breve
+                      intervalo que relaxamos o diafragma e realizamos a reposição de ar sem pressa,
+                      preparando as pregas vocais para a próxima frase musical.
                     </p>
                   </q-card>
                 </div>
                 <div class="col-12 col-sm-6">
                   <q-card flat bordered class="bg-secondary-light-alpha border-radius-12 q-pa-md">
-                    <div class="text-subtitle1 text-weight-bold text-secondary q-mb-xs">⚡ Tensão e Expressão</div>
-                    <p class="text-caption text-grey-8" :class="{ 'text-grey-3': $q.dark.isActive }">
-                      Um corte de som súbito logo antes de um refrão marcante cria uma expectativa gigantesca no ouvinte. O silêncio serve para destacar a nota que vem a seguir, conferindo peso e emoção à interpretação.
+                    <div class="text-subtitle1 text-weight-bold text-secondary q-mb-xs">
+                      ⚡ Tensão e Expressão
+                    </div>
+                    <p
+                      class="text-caption text-grey-8"
+                      :class="{ 'text-grey-3': $q.dark.isActive }"
+                    >
+                      Um corte de som súbito logo antes de um refrão marcante cria uma expectativa
+                      gigantesca no ouvinte. O silêncio serve para destacar a nota que vem a seguir,
+                      conferindo peso e emoção à interpretação.
                     </p>
                   </q-card>
                 </div>
               </div>
               <p>
-                Cada nota musical tem um equivalente gráfico exato que dita por quanto tempo devemos calar a voz. A seguir, vamos explorar essas figuras de silêncio e ouvir como elas funcionam na prática.
+                Cada nota musical tem um equivalente gráfico exato que dita por quanto tempo devemos
+                calar a voz. A seguir, vamos explorar essas figuras de silêncio e ouvir como elas
+                funcionam na prática.
               </p>
             </q-card-section>
           </q-card>
         </section>
 
         <!-- FIGURAS DE SILÊNCIO -->
-        <section
-          v-for="item in restItems"
-          :key="item.id"
-          :id="item.id"
-          class="scroll-target"
-        >
+        <section v-for="item in restItems" :key="item.id" :id="item.id" class="scroll-target">
           <q-card class="border-radius-16 shadow-2 text-left" :dark="$q.dark.isActive">
             <q-card-section class="q-pa-lg">
               <div class="row items-center justify-between no-wrap q-col-gutter-sm q-mb-md">
                 <div class="row items-center no-wrap col-grow">
-                  <div class="rest-symbol-display text-primary bg-primary-light border-radius-12 q-mr-md text-weight-bold">
+                  <div
+                    class="rest-symbol-display text-primary bg-primary-light border-radius-12 q-mr-md text-weight-bold"
+                  >
                     {{ item.symbol }}
                   </div>
                   <div>
-                    <h2 class="text-h5 text-weight-bold q-my-none text-primary">{{ item.title }}</h2>
-                    <div class="text-caption text-grey-7">Duração Equivalente: {{ item.durationText }}</div>
+                    <h2 class="text-h5 text-weight-bold q-my-none text-primary">
+                      {{ item.title }}
+                    </h2>
+                    <div class="text-caption text-grey-7">
+                      Duração Equivalente: {{ item.durationText }}
+                    </div>
                   </div>
                 </div>
                 <div class="col-auto">
@@ -99,7 +133,9 @@
                     class="shadow-2"
                     @click="playAudioExample(item)"
                   >
-                    <q-tooltip>{{ playingId === item.id ? 'Parar Demonstração' : 'Ouvir Pausa no Ritmo' }}</q-tooltip>
+                    <q-tooltip>{{
+                      playingId === item.id ? 'Parar Demonstração' : 'Ouvir Pausa no Ritmo'
+                    }}</q-tooltip>
                   </q-btn>
                 </div>
               </div>
@@ -111,12 +147,15 @@
                   :key="beatIdx"
                   class="beat-pulse-box text-weight-bold flex flex-center"
                   :class="{
-                    'active-beat': currentBeat === (beatIdx - 1),
+                    'active-beat': currentBeat === beatIdx - 1,
                     'rest-beat': item.examplePattern[beatIdx - 1]?.isRest,
-                    'note-beat': !item.examplePattern[beatIdx - 1]?.isRest
+                    'note-beat': !item.examplePattern[beatIdx - 1]?.isRest,
                   }"
                 >
-                  <q-icon :name="item.examplePattern[beatIdx - 1]?.isRest ? 'volume_off' : 'music_note'" size="xs" />
+                  <q-icon
+                    :name="item.examplePattern[beatIdx - 1]?.isRest ? 'volume_off' : 'music_note'"
+                    size="xs"
+                  />
                   <div class="text-caption">{{ beatIdx }}</div>
                 </div>
               </div>
@@ -127,34 +166,146 @@
 
               <q-separator class="q-my-md" />
 
-              <div class="bg-grey-2 border-radius-12 q-pa-sm" :class="{ 'bg-grey-9': $q.dark.isActive }">
-                <div class="text-caption text-weight-bold text-grey-7 q-mb-xs">Representação na Pauta:</div>
+              <div
+                class="bg-grey-2 border-radius-12 q-pa-sm"
+                :class="{ 'bg-grey-9': $q.dark.isActive }"
+              >
+                <div class="text-caption text-weight-bold text-grey-7 q-mb-xs">
+                  Representação na Pauta:
+                </div>
                 <div class="flex flex-center">
-                  <svg viewBox="0 0 300 80" style="max-width: 250px; height: 80px; color: currentColor;">
+                  <svg
+                    viewBox="0 0 300 80"
+                    style="max-width: 250px; height: 80px; color: currentColor"
+                  >
                     <!-- Linhas da partitura -->
-                    <line x1="10" y1="20" x2="290" y2="20" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                    <line x1="10" y1="30" x2="290" y2="30" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                    <line x1="10" y1="40" x2="290" y2="40" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                    <line x1="10" y1="50" x2="290" y2="50" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                    <line x1="10" y1="60" x2="290" y2="60" stroke="currentColor" stroke-width="1" opacity="0.4" />
+                    <line
+                      x1="10"
+                      y1="20"
+                      x2="290"
+                      y2="20"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      opacity="0.4"
+                    />
+                    <line
+                      x1="10"
+                      y1="30"
+                      x2="290"
+                      y2="30"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      opacity="0.4"
+                    />
+                    <line
+                      x1="10"
+                      y1="40"
+                      x2="290"
+                      y2="40"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      opacity="0.4"
+                    />
+                    <line
+                      x1="10"
+                      y1="50"
+                      x2="290"
+                      y2="50"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      opacity="0.4"
+                    />
+                    <line
+                      x1="10"
+                      y1="60"
+                      x2="290"
+                      y2="60"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      opacity="0.4"
+                    />
 
                     <!-- Clave de sol simplificada -->
-                    <text x="12" y="58" font-size="34" font-family="serif" fill="currentColor" opacity="0.8">𝄞</text>
+                    <text
+                      x="12"
+                      y="58"
+                      font-size="34"
+                      font-family="serif"
+                      fill="currentColor"
+                      opacity="0.8"
+                    >
+                      𝄞
+                    </text>
 
                     <!-- Desenho da Pausa Específica -->
                     <!-- Semibreve (retângulo sob a 4ª linha, y=30) -->
-                    <rect v-if="item.id === 'semibreve'" x="135" y="30" width="12" height="6" fill="currentColor" />
+                    <rect
+                      v-if="item.id === 'semibreve'"
+                      x="135"
+                      y="30"
+                      width="12"
+                      height="6"
+                      fill="currentColor"
+                    />
                     <!-- Mínima (retângulo sobre a 3ª linha, y=40, desenhado de 34 a 40) -->
-                    <rect v-if="item.id === 'minima'" x="135" y="34" width="12" height="6" fill="currentColor" />
+                    <rect
+                      v-if="item.id === 'minima'"
+                      x="135"
+                      y="34"
+                      width="12"
+                      height="6"
+                      fill="currentColor"
+                    />
                     <!-- Semínima -->
-                    <text v-if="item.id === 'seminima'" x="135" y="50" font-size="28" font-family="serif" fill="currentColor">𝄽</text>
+                    <text
+                      v-if="item.id === 'seminima'"
+                      x="135"
+                      y="50"
+                      font-size="28"
+                      font-family="serif"
+                      fill="currentColor"
+                    >
+                      𝄽
+                    </text>
                     <!-- Colcheia -->
-                    <text v-if="item.id === 'colcheia'" x="135" y="50" font-size="28" font-family="serif" fill="currentColor">𝄾</text>
+                    <text
+                      v-if="item.id === 'colcheia'"
+                      x="135"
+                      y="50"
+                      font-size="28"
+                      font-family="serif"
+                      fill="currentColor"
+                    >
+                      𝄾
+                    </text>
                     <!-- Semicolcheia -->
-                    <text v-if="item.id === 'semicolcheia'" x="135" y="50" font-size="28" font-family="serif" fill="currentColor">𝄿</text>
+                    <text
+                      v-if="item.id === 'semicolcheia'"
+                      x="135"
+                      y="50"
+                      font-size="28"
+                      font-family="serif"
+                      fill="currentColor"
+                    >
+                      𝄿
+                    </text>
 
-                    <line x1="10" y1="20" x2="10" y2="60" stroke="currentColor" stroke-width="1.5" />
-                    <line x1="290" y1="20" x2="290" y2="60" stroke="currentColor" stroke-width="1.5" />
+                    <line
+                      x1="10"
+                      y1="20"
+                      x2="10"
+                      y2="60"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <line
+                      x1="290"
+                      y1="20"
+                      x2="290"
+                      y2="60"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
                   </svg>
                 </div>
               </div>
@@ -164,28 +315,40 @@
 
         <!-- LABORATÓRIO DE RITMOS INTERATIVO -->
         <section id="interativo" class="scroll-target q-mb-xl">
-          <q-card class="border-radius-16 shadow-4 overflow-hidden text-left" :dark="$q.dark.isActive">
+          <q-card
+            class="border-radius-16 shadow-4 overflow-hidden text-left"
+            :dark="$q.dark.isActive"
+          >
             <div class="card-gradient-header bg-secondary q-pa-lg text-white">
               <div class="text-h4 text-weight-bold">🔬 Laboratório de Ritmos</div>
-              <div class="text-subtitle1 opacity-80">Monte seu próprio compasso misturando Notas e Silêncios e ouça em tempo real!</div>
+              <div class="text-subtitle1 opacity-80">
+                Monte seu próprio compasso misturando Notas e Silêncios e ouça em tempo real!
+              </div>
             </div>
             <q-card-section class="q-pa-lg">
               <p class="text-body1">
-                Aqui você pode criar um ritmo customizado de 4 tempos. Escolha para cada tempo se deseja uma <strong>Nota (som)</strong> ou uma <strong>Pausa (silêncio)</strong> e então aperte o play para escutar o metrônomo marcando os tempos enquanto o piano executa sua composição!
+                Aqui você pode criar um ritmo customizado de 4 tempos. Escolha para cada tempo se
+                deseja uma <strong>Nota (som)</strong> ou uma <strong>Pausa (silêncio)</strong> e
+                então aperte o play para escutar o metrônomo marcando os tempos enquanto o piano
+                executa sua composição!
               </p>
 
               <!-- Grid de Composição -->
               <div class="row justify-around q-col-gutter-md q-my-lg">
                 <div v-for="tIdx in 4" :key="tIdx" class="col-6 col-sm-3 text-center">
-                  <div class="text-subtitle2 text-weight-bold text-secondary q-mb-sm">Tempo {{ tIdx }}</div>
+                  <div class="text-subtitle2 text-weight-bold text-secondary q-mb-sm">
+                    Tempo {{ tIdx }}
+                  </div>
                   <q-card
                     flat
                     bordered
                     class="composer-block cursor-pointer flex flex-center column q-pa-md border-radius-12"
                     :class="{
-                      'active-composer-note bg-primary-light-alpha border-primary': userRhythm[tIdx - 1] === 'note',
-                      'active-composer-rest bg-secondary-light-alpha border-secondary': userRhythm[tIdx - 1] === 'rest',
-                      'pulse-active': labPlaying && labBeat === (tIdx - 1)
+                      'active-composer-note bg-primary-light-alpha border-primary':
+                        userRhythm[tIdx - 1] === 'note',
+                      'active-composer-rest bg-secondary-light-alpha border-secondary':
+                        userRhythm[tIdx - 1] === 'rest',
+                      'pulse-active': labPlaying && labBeat === tIdx - 1,
                     }"
                     @click="toggleRhythmBeat(tIdx - 1)"
                   >
@@ -223,13 +386,15 @@
                 />
               </div>
 
-              <div v-if="labPlaying" class="row justify-center q-mt-md text-subtitle1 text-weight-bold text-primary">
+              <div
+                v-if="labPlaying"
+                class="row justify-center q-mt-md text-subtitle1 text-weight-bold text-primary"
+              >
                 Metrônomo ativo • Tempo {{ labBeat + 1 }}
               </div>
             </q-card-section>
           </q-card>
         </section>
-
       </div>
     </div>
   </q-page>
@@ -282,7 +447,7 @@ const restItems = [
       { isRest: true, duration: 1.0 },
       { isRest: true, duration: 1.0 },
       { isRest: true, duration: 1.0 },
-    ]
+    ],
   },
   {
     id: 'minima',
@@ -295,7 +460,7 @@ const restItems = [
       { isRest: false, duration: 1.0 },
       { isRest: true, duration: 1.0 },
       { isRest: true, duration: 1.0 },
-    ]
+    ],
   },
   {
     id: 'seminima',
@@ -308,7 +473,7 @@ const restItems = [
       { isRest: true, duration: 1.0 },
       { isRest: false, duration: 1.0 },
       { isRest: true, duration: 1.0 },
-    ]
+    ],
   },
   {
     id: 'colcheia',
@@ -325,7 +490,7 @@ const restItems = [
       { isRest: true, duration: 0.5 },
       { isRest: false, duration: 0.5 },
       { isRest: true, duration: 0.5 },
-    ]
+    ],
   },
   {
     id: 'semicolcheia',
@@ -342,8 +507,8 @@ const restItems = [
       { isRest: false, duration: 0.25 },
       { isRest: true, duration: 0.25 },
       { isRest: true, duration: 0.25 },
-    ]
-  }
+    ],
+  },
 ];
 
 const stopAllPlaybacks = () => {
@@ -358,7 +523,7 @@ const stopAllPlaybacks = () => {
   labBeat.value = -1;
 };
 
-const playAudioExample = (item: typeof restItems[0]) => {
+const playAudioExample = (item: (typeof restItems)[0]) => {
   if (playingId.value === item.id) {
     stopAllPlaybacks();
     return;
@@ -451,7 +616,8 @@ const playUserRhythm = () => {
 const handleScroll = () => {
   // Se chegou próximo ao final da rolagem da página (limite físico do navegador),
   // ativa automaticamente a última seção (Laboratório de Ritmos / interativo)
-  const isBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 30;
+  const isBottom =
+    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 30;
   if (isBottom) {
     activeSection.value = sections[sections.length - 1]?.id || 'interativo';
     return;
@@ -558,7 +724,7 @@ onUnmounted(() => {
 
 .beat-pulse-box.active-beat {
   transform: scale(1.1);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
 .beat-pulse-box.active-beat.note-beat {
@@ -582,7 +748,7 @@ onUnmounted(() => {
 }
 .composer-block:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .active-composer-note {
@@ -596,8 +762,13 @@ onUnmounted(() => {
   animation: pulseComposer 0.8s infinite alternate;
 }
 @keyframes pulseComposer {
-  from { transform: scale(1); }
-  to { transform: scale(1.05); border-color: #ff9800 !important; }
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+    border-color: #ff9800 !important;
+  }
 }
 
 .glass-card {

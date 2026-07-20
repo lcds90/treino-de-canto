@@ -22,10 +22,19 @@
           :beforeToggle="beforeChecklistToggle"
           class="q-mr-sm"
           :class="{ 'pointer-events-none': readOnly }"
-          style="--q-primary: rgba(255, 255, 255, 0.7); --q-checked: #4caf50; width: 24px; min-width: 24px; min-height: 24px;"
+          style="
+            --q-primary: rgba(255, 255, 255, 0.7);
+            --q-checked: #4caf50;
+            width: 24px;
+            min-width: 24px;
+            min-height: 24px;
+          "
         />
 
-        <div class="text-h6 text-weight-bold" :style="localDone ? 'text-decoration: line-through; opacity: 0.8;' : ''">
+        <div
+          class="text-h6 text-weight-bold"
+          :style="localDone ? 'text-decoration: line-through; opacity: 0.8;' : ''"
+        >
           {{ task.title }}
           <q-badge
             color="white"
@@ -87,7 +96,11 @@
     <q-video v-if="task.platform === 'youtube'" :src="getEmbedUrl(task.mediaUrl)" :ratio="16 / 9" />
 
     <!-- Player de Exercício Vocal Dinâmico (Vocalize e Melisma) -->
-    <div v-else-if="task.platform === 'vocalize' || task.platform === 'melisma'" class="vocalize-player-container q-pa-md text-center bg-grey-1" :class="{ 'dark-player bg-grey-10': $q.dark.isActive }">
+    <div
+      v-else-if="task.platform === 'vocalize' || task.platform === 'melisma'"
+      class="vocalize-player-container q-pa-md text-center bg-grey-1"
+      :class="{ 'dark-player bg-grey-10': $q.dark.isActive }"
+    >
       <div class="row justify-center items-center q-mb-md">
         <q-icon
           :name="task.platform === 'vocalize' ? 'graphic_eq' : 'waves'"
@@ -100,7 +113,8 @@
             {{ task.platform === 'vocalize' ? 'Exercício de Vocalize' : 'Exercício de Melisma' }}
           </div>
           <div class="text-caption text-grey-7">
-            Ajustado para o seu naipe vocal: <strong class="text-primary text-capitalize">{{ settingsStore.vocalRange }}</strong>
+            Ajustado para o seu naipe vocal:
+            <strong class="text-primary text-capitalize">{{ settingsStore.vocalRange }}</strong>
           </div>
         </div>
       </div>
@@ -115,7 +129,10 @@
             Nota: {{ getNoteDurationLabel(task.noteDuration) }}
           </q-badge>
         </div>
-        <div v-if="isPlaying && currentNoteIndex !== null" class="col-12 col-sm-6 text-subtitle2 text-weight-bold text-primary">
+        <div
+          v-if="isPlaying && currentNoteIndex !== null"
+          class="col-12 col-sm-6 text-subtitle2 text-weight-bold text-primary"
+        >
           Nota: {{ currentNoteIndex + 1 }} / {{ exerciseNotes.length }}
         </div>
       </div>
@@ -128,7 +145,7 @@
           toggle-color="primary"
           :options="[
             { label: 'Partitura 𝄞', value: 'score' },
-            { label: 'Blocos 🟦', value: 'blocks' }
+            { label: 'Blocos 🟦', value: 'blocks' },
           ]"
           flat
           rounded
@@ -144,7 +161,15 @@
           <q-chip
             v-for="(n, idx) in exerciseNotes"
             :key="idx"
-            :color="n.isRest ? (currentNoteIndex === idx ? 'purple' : 'grey-4') : (currentNoteIndex === idx ? 'secondary' : 'grey-3')"
+            :color="
+              n.isRest
+                ? currentNoteIndex === idx
+                  ? 'purple'
+                  : 'grey-4'
+                : currentNoteIndex === idx
+                  ? 'secondary'
+                  : 'grey-3'
+            "
             :text-color="currentNoteIndex === idx ? 'white' : 'grey-9'"
             :class="{ 'pulse-active': currentNoteIndex === idx, 'text-weight-bold': true }"
             outline
@@ -154,23 +179,93 @@
             {{ n.isRest ? '𝄾 Pausa' : n.name }}
           </q-chip>
         </template>
-        
+
         <template v-else>
-          <div class="full-width q-px-sm" style="overflow-x: auto;">
-            <svg viewBox="0 0 500 120" class="full-width" style="min-width: 450px; height: 120px; color: var(--q-primary);" :class="{ 'text-white': $q.dark.isActive }">
+          <div class="full-width q-px-sm" style="overflow-x: auto">
+            <svg
+              viewBox="0 0 500 120"
+              class="full-width"
+              style="min-width: 450px; height: 120px; color: var(--q-primary)"
+              :class="{ 'text-white': $q.dark.isActive }"
+            >
               <!-- Linhas da Partitura -->
-              <line x1="10" y1="30" x2="490" y2="30" stroke="currentColor" stroke-width="1" opacity="0.35" />
-              <line x1="10" y1="40" x2="490" y2="40" stroke="currentColor" stroke-width="1" opacity="0.35" />
-              <line x1="10" y1="50" x2="490" y2="50" stroke="currentColor" stroke-width="1" opacity="0.35" />
-              <line x1="10" y1="60" x2="490" y2="60" stroke="currentColor" stroke-width="1" opacity="0.35" />
-              <line x1="10" y1="70" x2="490" y2="70" stroke="currentColor" stroke-width="1" opacity="0.35" />
+              <line
+                x1="10"
+                y1="30"
+                x2="490"
+                y2="30"
+                stroke="currentColor"
+                stroke-width="1"
+                opacity="0.35"
+              />
+              <line
+                x1="10"
+                y1="40"
+                x2="490"
+                y2="40"
+                stroke="currentColor"
+                stroke-width="1"
+                opacity="0.35"
+              />
+              <line
+                x1="10"
+                y1="50"
+                x2="490"
+                y2="50"
+                stroke="currentColor"
+                stroke-width="1"
+                opacity="0.35"
+              />
+              <line
+                x1="10"
+                y1="60"
+                x2="490"
+                y2="60"
+                stroke="currentColor"
+                stroke-width="1"
+                opacity="0.35"
+              />
+              <line
+                x1="10"
+                y1="70"
+                x2="490"
+                y2="70"
+                stroke="currentColor"
+                stroke-width="1"
+                opacity="0.35"
+              />
 
               <!-- Linhas de Início e Fim do Compasso -->
-              <line x1="10" y1="30" x2="10" y2="70" stroke="currentColor" stroke-width="2" opacity="0.6" />
-              <line x1="490" y1="30" x2="490" y2="70" stroke="currentColor" stroke-width="2" opacity="0.6" />
+              <line
+                x1="10"
+                y1="30"
+                x2="10"
+                y2="70"
+                stroke="currentColor"
+                stroke-width="2"
+                opacity="0.6"
+              />
+              <line
+                x1="490"
+                y1="30"
+                x2="490"
+                y2="70"
+                stroke="currentColor"
+                stroke-width="2"
+                opacity="0.6"
+              />
 
               <!-- Clave de Sol -->
-              <text x="15" y="68" font-size="44" font-family="serif" fill="currentColor" opacity="0.8">𝄞</text>
+              <text
+                x="15"
+                y="68"
+                font-size="44"
+                font-family="serif"
+                fill="currentColor"
+                opacity="0.8"
+              >
+                𝄞
+              </text>
 
               <!-- Notas Musicais -->
               <g v-for="(n, idx) in exerciseNotes" :key="idx">
@@ -247,7 +342,9 @@
                     font-size="14"
                     font-weight="bold"
                     :fill="currentNoteIndex === idx ? 'var(--q-secondary)' : 'currentColor'"
-                  >♯</text>
+                  >
+                    ♯
+                  </text>
 
                   <!-- Cabeça da Nota (Elipse Rotacionada) -->
                   <ellipse
@@ -299,7 +396,7 @@
         >
           <q-tooltip>Descer Meio Tom</q-tooltip>
         </q-btn>
-        
+
         <q-chip color="primary" text-color="white" class="text-weight-bolder">
           Tom Base: {{ rootNoteName }}
         </q-chip>
@@ -363,7 +460,6 @@
       </p>
     </q-card-section>
 
-
     <q-separator v-if="task.createdAt || task.updatedAt" />
     <q-card-section
       v-if="task.createdAt || task.updatedAt"
@@ -390,7 +486,12 @@ import { useQuasar } from 'quasar';
 import { useWorkoutStore } from 'src/stores/workout-store';
 import { useRoutineStore } from 'src/stores/routine-store';
 import { useSettingsStore } from 'src/stores/settings-store';
-import { generateExerciseNotes, VOCAL_RANGES, isExerciseInBounds, getNoteNameFromMidi } from 'src/services';
+import {
+  generateExerciseNotes,
+  VOCAL_RANGES,
+  isExerciseInBounds,
+  getNoteNameFromMidi,
+} from 'src/services';
 import { audioSynthesizer } from 'src/services/audio-synthesizer';
 
 const props = defineProps<{
@@ -434,7 +535,7 @@ watch(
     if (info) {
       rootMidi.value = info.defaultStartMidi;
     }
-  }
+  },
 );
 
 const rootNoteName = computed(() => {
@@ -442,7 +543,10 @@ const rootNoteName = computed(() => {
 });
 
 const exerciseNotes = computed(() => {
-  const baseNotes = generateExerciseNotes(rootMidi.value, props.task.platform as 'vocalize' | 'melisma');
+  const baseNotes = generateExerciseNotes(
+    rootMidi.value,
+    props.task.platform as 'vocalize' | 'melisma',
+  );
   const bpm = props.task.bpm || 120;
   const beatSec = 60 / bpm;
   const type = props.task.noteDuration || 'quarter';
@@ -546,18 +650,31 @@ const getRestSymbol = (duration: number) => {
   return '𝄽'; // Pausa de Semínima
 };
 
-
 const canShiftUp = computed(() => {
-  return isExerciseInBounds(rootMidi.value + 1, props.task.platform as 'vocalize' | 'melisma', settingsStore.vocalRange);
+  return isExerciseInBounds(
+    rootMidi.value + 1,
+    props.task.platform as 'vocalize' | 'melisma',
+    settingsStore.vocalRange,
+  );
 });
 
 const canShiftDown = computed(() => {
-  return isExerciseInBounds(rootMidi.value - 1, props.task.platform as 'vocalize' | 'melisma', settingsStore.vocalRange);
+  return isExerciseInBounds(
+    rootMidi.value - 1,
+    props.task.platform as 'vocalize' | 'melisma',
+    settingsStore.vocalRange,
+  );
 });
 
 const changeRootMidi = (offset: number) => {
   const newMidi = rootMidi.value + offset;
-  if (isExerciseInBounds(newMidi, props.task.platform as 'vocalize' | 'melisma', settingsStore.vocalRange)) {
+  if (
+    isExerciseInBounds(
+      newMidi,
+      props.task.platform as 'vocalize' | 'melisma',
+      settingsStore.vocalRange,
+    )
+  ) {
     rootMidi.value = newMidi;
   }
 };
@@ -578,7 +695,7 @@ const stopPlayback = () => {
 
 const playNextNote = async () => {
   if (!isPlaying.value || currentNoteIndex.value === null) return;
-  
+
   const notes = exerciseNotes.value;
   if (currentNoteIndex.value >= notes.length) {
     stopPlayback();
@@ -590,7 +707,7 @@ const playNextNote = async () => {
     stopPlayback();
     return;
   }
-  
+
   // Toca a nota no sintetizador (ou faz silêncio se for uma pausa)
   if (!note.isRest) {
     await audioSynthesizer.playNote(note.frequency, note.duration);
@@ -598,7 +715,7 @@ const playNextNote = async () => {
     // Pausa: aguarda a duração correspondente
     await new Promise((resolve) => setTimeout(resolve, note.duration * 1000));
   }
-  
+
   if (isPlaying.value && currentNoteIndex.value !== null) {
     currentNoteIndex.value++;
     playTimeout = setTimeout(() => {
@@ -791,8 +908,12 @@ const formatDate = (dateString?: string) => {
   animation: pulseScale 0.4s infinite alternate;
 }
 @keyframes pulseScale {
-  from { transform: scale(1); }
-  to { transform: scale(1.1); }
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
 }
 .dark-player {
   background-color: #121212 !important;
@@ -810,7 +931,6 @@ const formatDate = (dateString?: string) => {
   transform: translateY(-4px);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
 }
-
 
 .action-btn:hover {
   opacity: 0.9;

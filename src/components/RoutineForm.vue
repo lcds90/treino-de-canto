@@ -52,7 +52,7 @@
               color="primary"
               :rules="[
                 (val) => !!val || 'BPM é obrigatório',
-                (val) => (val >= 40 && val <= 240) || 'BPM entre 40 e 240'
+                (val) => (val >= 40 && val <= 240) || 'BPM entre 40 e 240',
               ]"
             />
             <q-select
@@ -171,7 +171,9 @@ const initialForm = (): Omit<RoutineTask, 'id' | 'createdAt' | 'updatedAt'> => (
 });
 
 const formData = reactive(initialForm());
-const isVocalExercise = computed(() => formData.platform === 'vocalize' || formData.platform === 'melisma');
+const isVocalExercise = computed(
+  () => formData.platform === 'vocalize' || formData.platform === 'melisma',
+);
 
 // --- WATCHER PARA CARREGAR DADOS NA EDIÇÃO ---
 watch(
@@ -256,7 +258,8 @@ const onPlatformChange = (val: string) => {
     formData.includeRests = false;
   } else if (val === 'melisma') {
     formData.title = 'Exercício de Melisma';
-    formData.instructions = 'Siga o padrão melódico de melisma para treinar agilidade e precisão vocal.';
+    formData.instructions =
+      'Siga o padrão melódico de melisma para treinar agilidade e precisão vocal.';
     formData.bpm = 100;
     formData.noteDuration = 'quarter';
     formData.includeRests = false;
@@ -264,8 +267,12 @@ const onPlatformChange = (val: string) => {
     if (formData.title === 'Exercício de Vocalize' || formData.title === 'Exercício de Melisma') {
       formData.title = '';
     }
-    if (formData.instructions === 'Siga o guia de notas subindo e descendo o tom para aquecer sua voz.' ||
-        formData.instructions === 'Siga o padrão melódico de melisma para treinar agilidade e precisão vocal.') {
+    if (
+      formData.instructions ===
+        'Siga o guia de notas subindo e descendo o tom para aquecer sua voz.' ||
+      formData.instructions ===
+        'Siga o padrão melódico de melisma para treinar agilidade e precisão vocal.'
+    ) {
       formData.instructions = '';
     }
     delete formData.bpm;

@@ -18,26 +18,31 @@ Atualmente, os cantores que utilizam o aplicativo precisam recorrer a ferramenta
 
 ### Modified Capabilities
 
-*(Nenhuma capacidade existente terá seus requisitos alterados. Novas capacidades serão adicionadas de forma modular)*
+_(Nenhuma capacidade existente terá seus requisitos alterados. Novas capacidades serão adicionadas de forma modular)_
 
 ## Impact
 
 ### Afetação de Código e Dependências
+
 - **Web Audio API**: Utilização da API nativa do navegador para geração de frequências sonoras das notas de referência e exercícios de vocalização.
 - **Componentes**: Criação do componente de botão flutuante e do modal/teclado de referência.
 - **Pinia Stores**: Atualização do `settings-store` ou criação de um novo `vocal-profile-store` para gerenciar a classificação vocal e novos tipos de exercícios.
 
 ### Resumo do Impacto Visual e Conexões
+
 - A interface de treino (`RotinaPage`) e a página inicial (`IndexPage`) terão um botão flutuante secundário (ex: no canto inferior direito) que abrirá o mini-teclado de referência de forma não intrusiva.
 - A página de configurações/perfil terá uma nova seção para seleção do naipe vocal do cantor, com feedback visual indicando a tessitura aproximada.
 - A lista de rotinas integrará os novos exercícios de vocalize e melisma como cards especiais que tocam guias de áudio personalizados.
 
 ### Times Afetados
+
 - **Time de Frontend**: Responsável pelo desenvolvimento do mini-teclado flutuante e novos seletores visuais.
 - **Time de Design / UX**: Responsável por garantir que o botão flutuante secundário não entre em conflito visual com o botão principal de treino e outros componentes.
 
 ### Plano de Rollback
+
 Caso a nova funcionalidade cause instabilidade de áudio no navegador ou problemas de performance:
+
 1. Reverter os commits relacionados à integração do botão flutuante do teclado e novos exercícios.
 2. Desativar as novas rotinas de geração de vocalizes nas configurações remotas ou localmente.
 3. Garantir que as rotinas padrão (vídeos/aulas estáticas) permaneçam totalmente funcionais sem dependências do módulo de áudio.

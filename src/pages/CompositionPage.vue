@@ -40,7 +40,7 @@
           <q-list dark separator class="rounded-borders bg-dark-card border-translucent">
             <q-item
               v-for="comp in store.compositions"
-              :key="comp.id"
+              :key="comp.id ?? comp.title"
               clickable
               v-ripple
               @click="handleSelect(comp.id!)"
@@ -85,8 +85,8 @@
         <!-- ─── CABEÇALHO ─── -->
         <div class="row items-center q-mb-lg no-wrap">
           <!-- Botão toggle sidebar -->
-          <q-btn flat round dense icon="palette" color="grey-5" class="q-mr-sm" @click="sidebarOpen = !sidebarOpen">
-            <q-tooltip>{{ sidebarOpen ? 'Ocultar paleta' : 'Mostrar paleta de cores' }}</q-tooltip>
+          <q-btn flat round dense icon="settings" color="grey-5" class="q-mr-sm" @click="sidebarOpen = !sidebarOpen">
+            <q-tooltip>{{ sidebarOpen ? 'Fechar configurações de estrutura' : 'Configurar estrutura da música' }}</q-tooltip>
           </q-btn>
 
           <!-- Título editável -->
@@ -197,14 +197,13 @@ const freewritingOpen = ref(false);
 const newTitle = ref('');
 const newSectionType = ref<SectionType>('VERSE');
 
-const sectionTypeOptions = [
-  { label: 'Introdução', value: 'INTRO' },
-  { label: 'Verso', value: 'VERSE' },
-  { label: 'Pré-Refrão', value: 'PRE_CHORUS' },
-  { label: 'Refrão', value: 'CHORUS' },
-  { label: 'Ponte', value: 'BRIDGE' },
-  { label: 'Finalização', value: 'OUTRO' },
-];
+const sectionTypeOptions = computed(() =>
+  store.activeComposition?.structures?.map((s) => ({
+    label: s.name,
+    value: s.id,
+  })) ?? []
+);
+
 
 onMounted(async () => {
   $q.loading.show({ message: 'Carregando composições...' });
@@ -243,13 +242,15 @@ const handleSelect = async (id: string) => {
 const handleDelete = (id: string) => {
   $q.dialog({
     title: 'Excluir Composição',
-    message: 'Tem certeza que deseja excluir esta música? Esta ação não pode ser desfeita.',
-    cancel: true,
+    message: 'Tem certeza? Todos os dados desta música, incluindo letras, gravações e seções, serão excluídos permanentemente. <b>Esta ação é irreversível.</b>',
+    html: true,
+    cancel: { label: 'Cancelar', flat: true, color: 'grey-4' },
+    ok: { label: 'Excluir', color: 'red-5' },
     persistent: true,
-    ok: { color: 'red-5', label: 'Excluir' },
-  }).onOk(async () => {
-    await store.deleteComposition(id);
-    $q.notify({ message: 'Composição excluída.', color: 'warning', icon: 'delete' });
+  }).onOk(() => {
+    void store.deleteComposition(id).then(() => {
+      $q.notify({ message: 'Composição excluída.', color: 'warning', icon: 'delete' });
+    });
   });
 };
 

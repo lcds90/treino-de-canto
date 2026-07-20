@@ -118,8 +118,5 @@ export const isExerciseInBounds = (
   const minOffset = Math.min(...pattern.offsets);
   const maxOffset = Math.max(...pattern.offsets);
 
-  return (
-    rootMidi + minOffset >= range.minMidi &&
-    rootMidi + maxOffset <= range.maxMidi
-  );
+  return rootMidi + minOffset >= range.minMidi && rootMidi + maxOffset <= range.maxMidi;
 };

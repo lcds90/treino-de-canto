@@ -126,14 +126,12 @@
     </q-page-container>
 
     <!-- Teclado de Referência Flutuante (Disponível apenas para usuários logados na rota /treino) -->
-    <div v-if="authStore.isAuthenticated && route.path.startsWith('/treino')" class="fixed-bottom-right" style="z-index: 2000; bottom: 80px; right: 24px;">
-      <q-btn
-        round
-        color="secondary"
-        icon="piano"
-        size="md"
-        class="shadow-6"
-      >
+    <div
+      v-if="authStore.isAuthenticated && route.path.startsWith('/treino')"
+      class="fixed-bottom-right"
+      style="z-index: 2000; bottom: 80px; right: 24px"
+    >
+      <q-btn round color="secondary" icon="piano" size="md" class="shadow-6">
         <q-popup-proxy transition-show="scale" transition-hide="scale">
           <ReferenceKeyboard />
         </q-popup-proxy>
@@ -189,6 +187,11 @@ const linksList = [
     titleKey: 'menu.theory',
     icon: 'menu_book',
     to: '/teoria',
+  },
+  {
+    titleKey: 'menu.composition',
+    icon: 'music_note',
+    to: '/composicao',
   },
 ];
 

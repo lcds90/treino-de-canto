@@ -8,6 +8,7 @@ export default {
     metronomeCaption: 'Metrónomo animado',
     tuner: 'Afinador / Teclado',
     theory: 'Teoría Musical',
+    composition: 'Composición',
   },
   auth: {
     login: 'Iniciar Sesión',

@@ -2,7 +2,7 @@ describe('Vocal Features E2E Test', () => {
   beforeEach(() => {
     // Visita a página inicial
     cy.visit('http://localhost:9000/');
-    // Realiza o bypass ou login se necessário. 
+    // Realiza o bypass ou login se necessário.
     // No home.cy.ts, vemos: cy.get('button.badge-base').click(); que provavelmente simula login/sessão.
     cy.get('body').then(($body) => {
       if ($body.find('button.badge-base').length > 0) {
@@ -14,7 +14,7 @@ describe('Vocal Features E2E Test', () => {
   it('deve abrir as configurações e permitir selecionar o naipe vocal', () => {
     // Clica no botão de configurações (engrenagem) no canto superior direito
     cy.get('.absolute-top-right.q-btn').click();
-    
+
     // Verifica se o diálogo de configurações abriu
     cy.contains('Classificação Vocal').should('be.visible');
 

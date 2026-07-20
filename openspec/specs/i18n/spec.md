@@ -24,7 +24,6 @@ flowchart TD
     I --> J[Exibir textos dinamicamente na UI e computar os textos sorteados]
 ```
 
-
 ## Requirements
 
 ### Requirement: Suporte a Múltiplos Idiomas (i18n)

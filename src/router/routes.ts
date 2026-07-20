@@ -47,6 +47,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/TeoriaPage.vue'),
         meta: { requiresAuth: true },
       },
+      {
+        path: 'composicao',
+        name: 'composition',
+        component: () => import('pages/CompositionPage.vue'),
+        meta: { requiresAuth: true },
+      },
     ],
   },
   // Always leave this as last one,

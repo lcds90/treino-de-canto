@@ -43,7 +43,10 @@
             />
           </div>
         </div>
-        <div v-if="selectedVocalRangeInfo" class="q-mt-sm text-caption text-grey-7 flex items-center">
+        <div
+          v-if="selectedVocalRangeInfo"
+          class="q-mt-sm text-caption text-grey-7 flex items-center"
+        >
           <q-icon name="music_note" size="xs" class="q-mr-xs text-secondary" />
           <span>{{ selectedVocalRangeInfo.description }}</span>
         </div>

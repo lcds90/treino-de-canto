@@ -6,7 +6,7 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
 
-      // Permite ler/escrever em subcoleções (routines, workout_sessions, settings) recursivamente
+      // Permite ler/escrever em subcoleções (routines, workout_sessions, settings, compositions) recursivamente
       match /{document=**} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }

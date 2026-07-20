@@ -105,37 +105,60 @@
           </div>
 
           <!-- Abas Letra / Melodia -->
-          <q-tabs v-model="activeTab" dense class="text-grey-4" active-color="secondary"
-            indicator-color="secondary" align="justify">
-            <q-tab name="lyrics" icon="edit" label="Letra" />
-            <q-tab name="melody" icon="text_fields" label="Notas de Melodia" />
-          </q-tabs>
+          <div class="row items-center justify-between q-mb-xs">
+            <q-tabs v-model="activeTab" dense class="text-grey-4" active-color="secondary"
+              indicator-color="secondary">
+              <q-tab name="lyrics" icon="edit" label="Letra" />
+              <q-tab name="melody" icon="text_fields" label="Melodia" />
+            </q-tabs>
+            <q-btn
+              flat dense round size="sm"
+              :icon="previewMode ? 'edit' : 'preview'"
+              :color="previewMode ? 'secondary' : 'grey-4'"
+              @click="previewMode = !previewMode"
+            >
+              <q-tooltip>{{ previewMode ? 'Editar' : 'Pré-visualizar Markdown' }}</q-tooltip>
+            </q-btn>
+          </div>
 
           <q-separator dark />
 
-          <q-tab-panels v-model="activeTab" animated class="bg-transparent q-mt-sm">
-            <q-tab-panel name="lyrics" class="q-pa-none">
-              <q-input
-                :model-value="activeVersion?.lyrics || ''"
-                @update:model-value="updateLyrics"
-                type="textarea"
-                filled dark color="secondary" rows="6"
-                placeholder="Digite a letra desta versão..."
-                input-style="font-family: 'Outfit', sans-serif;"
-              />
-            </q-tab-panel>
+        <q-tab-panels v-model="activeTab" animated class="bg-transparent q-mt-sm">
+          <q-tab-panel name="lyrics" class="q-pa-none">
+            <!-- Preview Markdown -->
+            <div
+              v-if="previewMode"
+              class="markdown-preview q-pa-md"
+              v-html="lyricsHtml"
+            />
+            <q-input
+              v-else
+              :model-value="activeVersion?.lyrics || ''"
+              @update:model-value="updateLyrics"
+              type="textarea"
+              filled dark color="secondary" rows="6"
+              placeholder="Digite a letra... (suporta **negrito**, *itálico*, listas, etc.)"
+              input-style="font-family: 'Outfit', sans-serif; font-size: 14px;"
+            />
+          </q-tab-panel>
 
-            <q-tab-panel name="melody" class="q-pa-none">
-              <q-input
-                :model-value="activeVersion?.melodyNotes || ''"
-                @update:model-value="updateMelody"
-                type="textarea"
-                filled dark color="secondary" rows="6"
-                placeholder="Ideia melódica, escala, notas (ex: C4 -> D4 -> E4)..."
-                input-style="font-family: 'Outfit', sans-serif;"
-              />
-            </q-tab-panel>
-          </q-tab-panels>
+          <q-tab-panel name="melody" class="q-pa-none">
+            <div
+              v-if="previewMode"
+              class="markdown-preview q-pa-md"
+              v-html="melodyHtml"
+            />
+            <q-input
+              v-else
+              :model-value="activeVersion?.melodyNotes || ''"
+              @update:model-value="updateMelody"
+              type="textarea"
+              filled dark color="secondary" rows="6"
+              placeholder="Notas de melodia (ex: C4 -> D4 -> E4)..."
+              input-style="font-family: 'Outfit', sans-serif; font-size: 14px;"
+            />
+          </q-tab-panel>
+        </q-tab-panels>
 
           <!-- Gravador de Áudio -->
           <div class="audio-recorder-section q-mt-md q-pa-sm bg-dark-secondary rounded-borders">
@@ -172,6 +195,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import { marked } from 'marked';
 import type { Section, SectionType } from 'src/components/models';
 import { useCompositionStore } from 'src/stores/composition-store';
 import { getAudioFromIndexedDB } from 'src/services';
@@ -185,7 +209,18 @@ const props = defineProps<{
 const $q = useQuasar();
 const store = useCompositionStore();
 const activeTab = ref('lyrics');
-const collapsed = ref(true); // Oculto por padrão
+const collapsed = ref(true);
+const previewMode = ref(false);
+
+// Computed markdowns
+const lyricsHtml = computed(() => {
+  const text = activeVersion.value?.lyrics || '';
+  return text ? marked.parse(text) as string : '<em style="color:#555">Sem conteúdo ainda.</em>';
+});
+const melodyHtml = computed(() => {
+  const text = activeVersion.value?.melodyNotes || '';
+  return text ? marked.parse(text) as string : '<em style="color:#555">Sem conteúdo ainda.</em>';
+});
 
 // Áudio / Gravação
 const isRecording = ref(false);
@@ -303,15 +338,32 @@ const addNewVersion = () => {
 };
 
 const deleteVersion = () => {
-  if (activeVersion.value) {
-    store.deleteSectionVersion(props.section.id, activeVersion.value.id);
+  if (!activeVersion.value) return;
+  $q.dialog({
+    title: 'Excluir Versão',
+    message: 'Tem certeza que deseja excluir esta versão (take)? O conteúdo e gravação vinculados serão perdidos. <b>Esta ação é irreversível.</b>',
+    html: true,
+    cancel: { label: 'Cancelar', flat: true, color: 'grey-4' },
+    ok: { label: 'Excluir', color: 'red-5' },
+    persistent: true,
+  }).onOk(() => {
+    store.deleteSectionVersion(props.section.id, activeVersion.value!.id);
     $q.notify({ message: 'Versão removida.', color: 'warning', icon: 'delete', timeout: 1000 });
-  }
+  });
 };
 
 const handleDelete = () => {
-  store.deleteSection(props.section.id);
-  $q.notify({ message: 'Seção removida.', color: 'negative', icon: 'delete', timeout: 1000 });
+  $q.dialog({
+    title: 'Excluir Seção',
+    message: `Deseja excluir a seção <b>#${props.index + 1} — ${sectionTypeName.value}</b>? Todo o conteúdo (letra, melodia e gravações) será perdido. <b>Esta ação é irreversível.</b>`,
+    html: true,
+    cancel: { label: 'Cancelar', flat: true, color: 'grey-4' },
+    ok: { label: 'Excluir', color: 'red-5' },
+    persistent: true,
+  }).onOk(() => {
+    store.deleteSection(props.section.id);
+    $q.notify({ message: 'Seção removida.', color: 'negative', icon: 'delete', timeout: 1000 });
+  });
 };
 
 const startRecording = async () => {
@@ -404,5 +456,43 @@ const stopRecording = () => {
   0%   { transform: scale(0.95); opacity: 0.5; }
   50%  { transform: scale(1.1);  opacity: 1; }
   100% { transform: scale(0.95); opacity: 0.5; }
+}
+
+/* ── Markdown Preview ── */
+.markdown-preview {
+  min-height: 120px;
+  background: rgba(10, 10, 18, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  color: #d4d4d8;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.markdown-preview :deep(h1),
+.markdown-preview :deep(h2),
+.markdown-preview :deep(h3) {
+  color: #ffffff;
+  margin-top: 0.5em;
+  margin-bottom: 0.25em;
+}
+.markdown-preview :deep(strong) { color: #f4f4f5; font-weight: 700; }
+.markdown-preview :deep(em)     { color: #a1a1aa; font-style: italic; }
+.markdown-preview :deep(p)      { margin: 0.3em 0; }
+.markdown-preview :deep(ul),
+.markdown-preview :deep(ol)     { padding-left: 1.2em; margin: 0.3em 0; }
+.markdown-preview :deep(code)   {
+  background: rgba(38, 166, 154, 0.15);
+  color: #26a69a;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+.markdown-preview :deep(blockquote) {
+  border-left: 3px solid #26a69a;
+  margin: 0.5em 0;
+  padding: 0.25em 0.75em;
+  color: #a1a1aa;
+  background: rgba(38, 166, 154, 0.05);
 }
 </style>

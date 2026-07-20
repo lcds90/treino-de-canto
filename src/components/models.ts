@@ -4,7 +4,14 @@ export interface ChecklistItem {
   done: boolean;
 }
 
-export type PlatformType = 'youtube' | 'udemy' | 'hotmart' | 'yousician' | 'other' | 'vocalize' | 'melisma';
+export type PlatformType =
+  | 'youtube'
+  | 'udemy'
+  | 'hotmart'
+  | 'yousician'
+  | 'other'
+  | 'vocalize'
+  | 'melisma';
 
 export interface RoutineTask {
   id: string;
@@ -48,4 +55,41 @@ export interface WorkoutSession {
   metrics: WorkoutMetrics;
   tasksSnapshot: RoutineTask[]; // A "foto" dos cards no momento da finalização
   timing?: WoroutTiming;
+}
+
+export type BuiltinSectionType = 'INTRO' | 'VERSE' | 'PRE_CHORUS' | 'CHORUS' | 'BRIDGE' | 'OUTRO';
+export type SectionType = string; // Built-in or user-defined
+
+export interface StructureDefinition {
+  id: string; // e.g. 'INTRO', 'VERSE', or custom UUID
+  name: string; // Display name, editable
+  color: string; // Hex color
+  isBuiltin: boolean; // Cannot be deleted if true
+}
+
+export interface SectionVersion {
+  id: string;
+  lyrics: string;
+  melodyNotes: string;
+  audioUrl?: string;
+}
+
+export interface Section {
+  id: string;
+  type: SectionType;
+  order: number;
+  chordProgression: string;
+  activeVersionId: string;
+  versions: SectionVersion[];
+}
+
+export interface Composition {
+  id?: string;
+  title: string;
+  status: 'DRAFT' | 'COMPLETED';
+  freewritingText: string;
+  colorMap: Record<string, string>;
+  sections: Section[];
+  structures: StructureDefinition[]; // User-managed structure types
+  updatedAt?: string;
 }

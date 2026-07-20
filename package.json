@@ -21,6 +21,7 @@
     "apexcharts": "^5.10.5",
     "firebase": "^12.11.0",
     "gsap": "^3.14.2",
+    "marked": "^13.0.3",
     "pinia": "^3.0.1",
     "quasar": "^2.16.0",
     "register-service-worker": "^1.7.2",
