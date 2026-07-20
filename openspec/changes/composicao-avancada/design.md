@@ -1,18 +1,18 @@
 ## Context
 
-Atualmente, o aplicativo de treino de canto não possui uma seção para composição ou escrita de músicas. Esta especificação descreve a implementação técnica do módulo "Área de Composição Avançada", que permite aos usuários criar músicas estruturadas a partir de blocos arrastáveis (drag & drop), gerenciar múltiplas tomadas/versões de letras e ideias de melodias para cada bloco, anexar cifras, gravar áudio diretamente de cada versão (via MediaRecorder API) e fazer anotações de brainstorm usando um painel de Escrita Livre (freewriting).
+O módulo de composição avançada permite aos usuários criar músicas estruturadas com letras, cifras, notas de melodia e gravações de áudio. O layout foi refatorado para um sistema de **abas (tabs)** que organiza claramente as três áreas funcionais da composição. Todas as composições são persistidas no Firestore na coleção `users/{userId}/compositions`.
 
 ## Goals / Non-Goals
 
 ### Goals:
 
-- Criar uma interface moderna baseada em Quasar/Vue 3 com barra lateral local animada (side-by-side flex layout) para maximizar o espaço útil da página e área de composição.
-- Permitir arrastar blocos da barra lateral para a área de composição e reordená-los de forma animada com `vuedraggable` (parâmetro `:animation="300"`).
-- Suportar múltiplas versões de letras/notas por bloco com navegação simplificada.
-- Integrar gravação de áudio em tempo real com `MediaRecorder API` e vinculação local/Firestore.
-- Implementar um modal flutuante de escrita livre para brainstorming rápido.
-- Customizar o mapa de cores dos tipos de seções (`INTRO`, `VERSE`, `CHORUS`, etc.) via seletor `q-color` e aplicar reativamente na interface.
-- Persistir o estado no Firestore (atrelado ao usuário logado) com autosave.
+- Layout em abas para as três áreas: **Composição**, **Estrutura da Música** e **Escrita Livre**.
+- Aba **Composição**: blocos de seção arrastáveis (drag & drop com `vuedraggable`), card de adicionar nova seção com seletor de tipo dinâmico.
+- Aba **Estrutura da Música**: gerenciamento completo dos tipos de seção — lista com bolinha de cor clicável, edição inline do nome, adição de estruturas personalizadas, exclusão com confirmação.
+- Aba **Escrita Livre**: editor de brainstorm com suporte a Markdown e toggle de preview.
+- Persistência no Firestore sob `users/{userId}/compositions/{compositionId}` com autosave debounced.
+- Suporte a múltiplas versões (takes) de letra/melodia por seção, com gravação de áudio via `MediaRecorder API`.
+- Confirmação com aviso de irreversibilidade em todas as ações destrutivas (excluir composição, seção, versão, estrutura).
 
 ### Non-Goals:
 
@@ -22,65 +22,87 @@ Atualmente, o aplicativo de treino de canto não possui uma seção para composi
 
 ## Decisions
 
-### 1. Modelagem de Dados no Firestore
+### 1. Layout em Abas (Tabs)
 
-Decidimos utilizar uma única coleção ou estrutura de subcoleção para as composições, salvando cada composição sob o perfil do usuário logado:
+- _Decisão_: Migrado de um layout side-by-side com sidebar animada para um sistema de abas com `q-tabs` + `q-tab-panels`. Cada área funcional ocupa 100% da largura disponível na sua aba.
+- _Razão_: Simplifica a navegação e elimina a necessidade de controlar visibilidade da sidebar. O cabeçalho com título editável e status de autosave permanece fixo acima das abas.
+- _Alternativas descartadas_: Drawer lateral do Quasar (`q-drawer`) — causa margens excessivas no `q-page-container`; sidebar local slide-in — adiciona estado extra e oculta conteúdo de forma indesejada.
 
-- `/users/{userId}/compositions/{compositionId}`
-  A estrutura do documento Composition conterá:
+### 2. Modelagem de Dados no Firestore
+
+Coleção: `users/{userId}/compositions/{compositionId}`
+
+Cada documento `Composition` contém:
 - `title`: string
-- `freewritingText`: string
-- `colorMap`: Record<string, string>
+- `status`: `'DRAFT' | 'COMPLETED'`
+- `freewritingText`: string (conteúdo Markdown da aba Escrita Livre)
+- `colorMap`: Record<string, string> (mapa de cores por tipo de seção)
 - `sections`: Array de `Section` ordenados
+- `structures`: Array de `StructureDefinition` (tipos de seção configuráveis pelo usuário)
+- `updatedAt`: string ISO
 
-Por que não fazer subcoleções separadas para `sections` e `versions`?
+> **Por que não subcoleções?** Manter seções e versões embutidas no documento facilita o autosave, reordenamento via drag-and-drop e queries simples. O volume de dados por música cabe dentro do limite de 1MB do Firestore.
 
-- _Decisão_: Manter as seções e versões embutidas (nested) no documento principal de composição para facilitar o autosave e o drag-and-drop. Como a letra de uma única música e suas poucas versões cabem perfeitamente dentro do limite de 1MB de um documento Firestore, um único documento por composição simplifica muito as queries, transações e garante integridade nos reordenamentos do drag-and-drop.
-- _Alternativa considerada_: Subcoleção `/compositions/{id}/sections`. Aumentaria a quantidade de escritas/leituras no Firestore desnecessariamente a cada alteração de ordem ou atualização rápida.
+### 3. StructureDefinition — Estruturas Customizáveis
 
-### 2. Gravação de Áudio com MediaRecorder e Armazenamento
+- _Decisão_: O array `structures` na composição define os tipos de seção disponíveis no select e na aba "Estrutura da Música".
+- Estruturas padrão (`isBuiltin: true`): INTRO, VERSE, PRE_CHORUS, CHORUS, BRIDGE, OUTRO — não podem ser excluídas.
+- Estruturas personalizadas (`isBuiltin: false`): criadas pelo usuário com nome e cor livres. Podem ser renomeadas ou excluídas.
 
-- _Decisão_: Gravar o áudio usando o microfone do dispositivo via `MediaRecorder API` codificando em `audio/webm` ou `audio/ogg` (conforme suporte do navegador).
-- Para persistência simples de protótipo: o áudio gerado pode ser convertido em Base64 e salvo diretamente no documento (se muito pequeno) ou idealmente via Firebase Storage. Decidimos usar upload binário. Para garantir a compatibilidade sem o Storage configurado imediatamente, forneceremos suporte a salvamento no LocalStorage/IndexedDB de forma híbrida ou upload para um endpoint mock se o Storage não estiver disponível, evitando erros de infraestrutura.
-- A URL do áudio (`audioUrl`) apontará para o arquivo armazenado.
+### 4. Escrita Livre com Markdown
 
-### 3. Drag and Drop com `vuedraggable`
+- _Decisão_: A aba "Escrita Livre" usa a biblioteca `marked` para renderizar o texto em Markdown. Um botão toggle alterna entre modo de edição (textarea) e modo de preview (HTML renderizado).
+- Estilos customizados escurecem o preview para compatibilidade com o tema dark.
 
-- _Decisão_: Usar a biblioteca `vuedraggable` (que empacota o `Sortable.js` para Vue 3) já configurada nas dependências do projeto. A sidebar funcionará como uma lista de clones (`group: { name: 'sections', pull: 'clone', put: false }`), e a área principal receberá os blocos com o parâmetro `:animation="300"` habilitado para transições suaves de reordenamento.
+### 5. Regras de Segurança do Firestore
 
-### 4. Layout Local Side-by-Side e Transições Animadas
-
-- _Decisão_: Abandonamos o uso do `q-drawer` global da aplicação Quasar na tela de composição. Em seu lugar, implementamos uma barra lateral local integrada em um layout Flex (`row no-wrap`) lado a lado com a área de trabalho. Isso evita margens excessivas do `q-page-container` e estende a página ao máximo.
-- O card de "suas composições" é exibido sozinho na tela inicial (sem barra lateral). Ao criar ou selecionar uma música, a barra lateral é exibida.
-- Implementamos transições CSS personalizadas via tag `<transition name="slide">` para animar a entrada e saída da barra lateral suavemente alterando sua margem esquerda e opacidade.
+```
+match /users/{userId} {
+  allow read, write: if request.auth != null && request.auth.uid == userId;
+  match /{document=**} {
+    allow read, write: if request.auth != null && request.auth.uid == userId;
+  }
+}
+```
+A regra wildcard `{document=**}` já cobre `compositions` e todas as subcoleções presentes ou futuras.
 
 ### Diagrama de Arquitetura de Componentes
 
 ```mermaid
 graph TD
     MainLayout[MainLayout.vue] -->|Rota: /composicao| CompositionPage[CompositionPage.vue]
-    CompositionPage -->|Flex Row Side-by-Side com Transição CSS| Sidebar[CompositionSidebar.vue]
-    CompositionPage -->|Draggable :animation=300| Workspace[Area de Composicao]
-    CompositionPage --> FreewritingModal[FreewritingModal.vue]
 
-    Workspace --> SectionBlock[SectionBlock.vue]
-    SectionBlock --> VersionNavigator[VersionNavigator.vue]
-    SectionBlock --> AudioRecorder[AudioRecorder.vue]
-    SectionBlock --> ChordEditor[ChordEditor.vue]
-    SectionBlock --> LyricsEditor[LyricsEditor.vue]
+    CompositionPage -->|Aba: Composição| TabComposition["q-tab-panel: composition"]
+    CompositionPage -->|Aba: Estrutura| TabStructure["q-tab-panel: structure"]
+    CompositionPage -->|Aba: Escrita Livre| TabFreewriting["q-tab-panel: freewriting"]
+
+    TabComposition -->|vuedraggable :animation=300| SectionBlock[SectionBlock.vue]
+    TabComposition --> AddSectionCard["Card: Adicionar Seção"]
+
+    TabStructure --> CompositionSidebar[CompositionSidebar.vue]
+
+    TabFreewriting --> MarkdownEditor["Textarea + marked preview"]
+
+    SectionBlock --> VersionNavigator["Navegação de Takes"]
+    SectionBlock --> AudioRecorder["MediaRecorder API"]
+    SectionBlock --> MarkdownLyrics["Letra/Melodia + Markdown"]
 
     CompositionPage -->|Pinia Store| useCompositionStore
-    useCompositionStore -->|Chamadas Firebase| CompositionService
+    useCompositionStore -->|Firestore| CompositionService
+    CompositionService -->|"users/{uid}/compositions"| Firestore[(Firestore)]
+    SectionBlock -->|Blob de áudio| IndexedDB[(IndexedDB local)]
 ```
 
 ## Risks / Trade-offs
 
 - **[Risco] Tamanho do documento Firestore exceder 1MB com muitos áudios Base64**
-  - _Mitigação_: Armazenar os áudios gerados pelo `MediaRecorder` preferencialmente em URLs de blob locais (temporários na sessão) ou Firebase Storage. Não salvaremos áudios pesados em Base64 dentro do Firestore; se o Firebase Storage não estiver disponível, utilizaremos armazenamento persistente no browser (IndexedDB) para guardar os blobs de áudio localmente vinculados ao `versionId`.
+  - _Mitigação_: Áudios são armazenados no IndexedDB local do browser via `audio_cache_db`. O Firestore guarda apenas o identificador `localdb://{key}` vinculado à versão.
+- **[Risco] Estruturas personalizadas órfãs ao excluir um tipo de seção**
+  - _Mitigação_: As seções existentes mantêm seu `type` como string mesmo sem correspondência na lista de estruturas. A cor fallback é `#78909c`.
 - **[Risco] Drag and Drop instável em dispositivos móveis**
-  - _Mitigação_: Configurar as opções do `Sortable.js` com o parâmetro `delay` e `touchStartThreshold` para diferenciar o scroll de tela do arrastar de blocos no mobile.
+  - _Mitigação_: Parâmetros `delay` e `touchStartThreshold` do `Sortable.js` podem ser configurados.
 
 ## Migration / Rollback Plan
 
-- **Migração**: Criação de regras de segurança do Firestore para a coleção `/users/{userId}/compositions/{compositionId}` no arquivo `firestore.rules`.
-- **Rollback**: A nova página de composição é isolada em uma rota separada. O menu lateral de navegação no `MainLayout.vue` pode ser desativado caso ocorram bugs.
+- **Migração**: Composições criadas antes da inclusão do campo `structures` recebem o array padrão via `ensureStructures()` no store na primeira atualização.
+- **Rollback**: A página de composição é isolada em `/composicao`. O item de menu pode ser removido do `MainLayout.vue` sem impacto em outras rotas.
