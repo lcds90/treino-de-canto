@@ -56,7 +56,7 @@ O sistema SHALL fornecer um modal flutuante de escrita livre que permite ao usu�
 
 - **GIVEN** que o usuário está na tela de composição musical
 - **WHEN** o usuário clica no botão "Escrita Livre" ao lado do título
-- **THEN** o sistema abre um modal com uma área de texto livre carregando o valor atual de `freewritingText` e salva automaticamente as alterações ao digitar.
+- **THEN** o sistema abre um painel com o editor Rich Text (`q-editor`) carregando o valor atual de `freewritingText` (HTML) e salva automaticamente as alterações ao digitar, sem necessidade de toggle de preview.
 
 ### Requirement: Customização de Cores por Bloco
 
@@ -68,6 +68,52 @@ O sistema SHALL permitir a alteração e customização do mapa de cores (`color
 - **WHEN** o usuário abre o seletor de cores da composição e escolhe a cor verde para o bloco "Chorus"
 - **THEN** todos os blocos do tipo "Chorus" na tela passam a ter fundo verde e a nova cor é registrada no `colorMap` da composição.
 
+### Requirement: Progressão de Acordes Interativa (Círculo de Quintas e Sintetizador)
+
+O sistema de composição musical SHALL permitir que o usuário construa uma sequência estruturada de acordes com tempo/duração para cada acorde e um controle de BPM para a seção. O sistema SHALL disponibilizar um componente visual interativo (como o Círculo de Quintas) para que o usuário possa selecionar e inserir acordes facilmente. Além disso, o sistema SHALL fornecer uma funcionalidade de reprodução de áudio que sintetiza os acordes sequencialmente para o usuário entender como soam juntos.
+
+#### Scenario: Adicionar acorde à progressão usando o Círculo de Quintas
+- **GIVEN** que o usuário está editando a progressão de acordes de um bloco de seção
+- **WHEN** o usuário abre a interface do Círculo de Quintas e clica no acorde "C" (Dó Maior)
+- **THEN** o acorde "C" é adicionado ao final da sequência da progressão, com duração padrão de 4 tempos.
+
+#### Scenario: Ajustar tempo de um acorde e BPM da seção
+- **GIVEN** que a sequência de acordes de uma seção possui os acordes ["C", "G"]
+- **WHEN** o usuário define a duração de "C" para 2 tempos e o BPM geral da seção para 100
+- **THEN** a duração individual do acorde e o BPM da seção são salvos, e o tempo total de reprodução é ajustado correspondentemente.
+
+#### Scenario: Reproduzir a progressão de acordes
+- **GIVEN** que o usuário montou uma progressão estruturada ["C", "G", "Am", "F"]
+- **WHEN** o usuário clica no botão "Play" da progressão de acordes
+- **THEN** o sistema sintetiza e reproduz em tempo real a tríade de cada acorde usando a API Web Audio (AudioSynthesizer) na ordem definida, respeitando os tempos individuais e o BPM da seção, destacando visualmente o acorde ativo durante a execução.
+
+### Requirement: Player e Linha do Tempo Global da Música
+
+O sistema SHALL fornecer um Player de Áudio Global no cabeçalho ou barra de ferramentas do workspace que permita reproduzir a composição inteira do início ao fim (concatenando as progressões de acordes de todas as seções ativas na ordem definida). O player SHALL incluir uma linha do tempo (timeline) visual que exibe o progresso geral, destaca a seção ativa e indica visualmente qual acorde de qual seção está sendo sintetizado no momento.
+
+#### Scenario: Reproduzir toda a estrutura de acordes da música
+- **GIVEN** que a música possui duas seções ordenadas: "Intro" (com acordes C e G) e "Verse" (com acordes Am e F)
+- **WHEN** o usuário clica no botão "Play Global" no cabeçalho da música
+- **THEN** o player global inicia a reprodução sequencial: toca os acordes da "Intro" (C e G) e em seguida toca os acordes do "Verse" (Am e F), atualizando a linha do tempo e destacando visualmente cada bloco conforme o som é emitido.
+
+### Requirement: Seleção de Tom e Notas da Escala
+
+O sistema de composição musical SHALL permitir que o usuário selecione o Tom da música ativa (ex: Dó Maior, Lá Menor, etc.) através de um seletor dropdown localizado no Player Global. O sistema SHALL calcular dinamicamente as notas musicais correspondentes à escala selecionada (Maior ou Menor Natural) e exibi-las em formato de badges para auxiliar o cantor a entender quais notas pertencem a essa escala.
+
+#### Scenario: Visualizar notas da escala ao mudar o Tom
+- **GIVEN** que o Tom da música ativa está definido como "C Major" (Dó Maior)
+- **WHEN** o usuário seleciona o Tom "G Major" (Sol Maior)
+- **THEN** o sistema atualiza o Tom no banco de dados e exibe a lista de notas da escala correspondente: ["G", "A", "B", "C", "D", "E", "F#"].
+
+### Requirement: Extensões de Acordes e Tensões (Círculo de Quintas)
+
+O Círculo de Quintas SHALL disponibilizar opções de tipo/extensão de acordes por meio de botões radio (Tríade Básica, Sétima [7/7M], Nona [9], Décima Primeira [11] e Diminuto [dim/m7b5]). Ao clicar em um acorde do Círculo de Quintas, o sistema SHALL inserir o acorde com a respectiva extensão selecionada no Sequenciador de Acordes da seção.
+
+#### Scenario: Inserir acorde com extensão de Sétima
+- **GIVEN** que o usuário está no modo de acordes com Sétima (7/7M) no Círculo de Quintas
+- **WHEN** o usuário clica no acorde de Dó Maior (C) no anel externo do Círculo de Quintas
+- **THEN** o acorde "C7M" (ou "Cmaj7") é inserido na sequência ativa de acordes da seção.
+
 ---
 
 ### Diagrama de Fluxo e Componentes (Mermaid)
@@ -75,7 +121,7 @@ O sistema SHALL permitir a alteração e customização do mapa de cores (`color
 ```mermaid
 graph TD
     subgraph Pagina de Composicao
-        T1[Tela Inicial: Apenas Card Selecao] -->|Criar/Selecionar Musica| W1[Area de Trabalho Side-by-Side]
+        T1[Tela Inicial: Pagina de Listagem com Busca e Filtros] -->|Criar/Selecionar Musica| W1[Area de Trabalho Side-by-Side]
 
         subgraph W1[Area de Trabalho Side-by-Side]
             S[Sidebar wrapper: slide transition]
@@ -102,7 +148,7 @@ graph TD
         D1[Tipo de Secao]
         D2[Acordes/Cifras]
         D3[Navegador de Versoes]
-        D4[Editor de Letra/Markdown]
+        D4[Editor de Letra/Rich Text - q-editor]
         D5[Gravador de Audio - MediaRecorder]
     end
 

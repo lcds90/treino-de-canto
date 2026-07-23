@@ -101,10 +101,14 @@ export const useCompositionStore = defineStore('composition', () => {
       if (idx !== -1) {
         compositions.value[idx] = { ...activeComposition.value };
       }
-    } catch (e) {
-      console.error('Erro no autosave:', e);
     } finally {
       isSaving.value = false;
+    }
+  };
+
+  const updateCompositionKey = (key: string) => {
+    if (activeComposition.value) {
+      activeComposition.value.key = key;
     }
   };
 
@@ -228,6 +232,34 @@ export const useCompositionStore = defineStore('composition', () => {
     }
   };
 
+  const updateSectionBpm = (sectionId: string, bpm: number) => {
+    if (!activeComposition.value) return;
+    const section = activeComposition.value.sections.find((s) => s.id === sectionId);
+    if (section) {
+      section.bpm = bpm;
+    }
+  };
+
+  const updateCompositionBpm = (bpm: number) => {
+    if (activeComposition.value) {
+      activeComposition.value.bpm = bpm;
+    }
+  };
+
+  const updateSectionCustomBpm = (sectionId: string, customBpm: boolean) => {
+    if (activeComposition.value) {
+      const section = activeComposition.value.sections.find((s) => s.id === sectionId);
+      if (section) {
+        section.customBpm = customBpm;
+        if (!customBpm) {
+          delete section.bpm;
+        } else {
+          section.bpm = activeComposition.value.bpm || 120;
+        }
+      }
+    }
+  };
+
   const uploadVersionAudio = async (sectionId: string, versionId: string, audioBlob: Blob) => {
     if (!activeComposition.value || !activeComposition.value.id) return;
     const section = activeComposition.value.sections.find((s) => s.id === sectionId);
@@ -311,6 +343,7 @@ export const useCompositionStore = defineStore('composition', () => {
     createComposition,
     deleteComposition,
     saveActiveComposition,
+    updateCompositionKey,
     addSection,
     updateSectionsOrder,
     deleteSection,
@@ -320,6 +353,9 @@ export const useCompositionStore = defineStore('composition', () => {
     updateSectionVersionContent,
     updateSectionType,
     updateSectionChords,
+    updateSectionBpm,
+    updateCompositionBpm,
+    updateSectionCustomBpm,
     uploadVersionAudio,
     updateColorMap,
     addStructure,

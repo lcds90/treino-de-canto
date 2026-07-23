@@ -1,8 +1,22 @@
 import { collection, getDocs, doc, setDoc, deleteDoc, getDoc, addDoc } from 'firebase/firestore';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import { db, auth } from 'src/boot/firebase';
 import type { Composition } from 'src/components/models';
 import type { ICompositionService } from '../interfaces/ICompositionService';
 import type { ILogger } from '../interfaces/ILogger';
+
+/**
+ * Aguarda o Firebase Auth inicializar e retorna o usuário atual.
+ * Necessário porque `auth.currentUser` é null durante os primeiros ciclos
+ * da aplicação (race condition de inicialização do SDK).
+ */
+const waitForAuth = (): Promise<User | null> =>
+  new Promise((resolve) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      unsubscribe();
+      resolve(user);
+    });
+  });
 
 // Helpers para IndexedDB para armazenar os Blobs de áudio localmente no browser
 const openDB = (): Promise<IDBDatabase> => {
@@ -49,23 +63,24 @@ export const getAudioFromIndexedDB = async (key: string): Promise<Blob | null> =
 export class FirebaseCompositionService implements ICompositionService {
   constructor(private logger: ILogger) {}
 
-  private getCompositionsCollection() {
-    const user = auth.currentUser;
+  private async getCompositionsCollection() {
+    const user = await waitForAuth();
     if (!user) throw new Error('Usuário não autenticado');
     return collection(db, 'users', user.uid, 'compositions');
   }
 
-  private getCompositionDoc(id: string) {
-    const user = auth.currentUser;
+  private async getCompositionDoc(id: string) {
+    const user = await waitForAuth();
     if (!user) throw new Error('Usuário não autenticado');
     return doc(db, 'users', user.uid, 'compositions', id);
   }
 
   async getAll(): Promise<Composition[]> {
     return this.logger.track('GET_ALL_COMPOSITIONS', 'compositions', null, async () => {
-      const user = auth.currentUser;
+      const user = await waitForAuth();
       if (!user) return [];
-      const querySnapshot = await getDocs(this.getCompositionsCollection());
+      const col = await this.getCompositionsCollection();
+      const querySnapshot = await getDocs(col);
       return querySnapshot.docs.map((doc) => ({
         ...doc.data(),
         id: doc.id,
@@ -75,7 +90,7 @@ export class FirebaseCompositionService implements ICompositionService {
 
   async getById(id: string): Promise<Composition | null> {
     return this.logger.track('GET_COMPOSITION_BY_ID', `compositions/${id}`, null, async () => {
-      const docRef = this.getCompositionDoc(id);
+      const docRef = await this.getCompositionDoc(id);
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
         return {
@@ -96,7 +111,8 @@ export class FirebaseCompositionService implements ICompositionService {
       dataToSave.createdAt = now;
       dataToSave.updatedAt = now;
 
-      const docRef = await addDoc(this.getCompositionsCollection(), dataToSave);
+      const col = await this.getCompositionsCollection();
+      const docRef = await addDoc(col, dataToSave);
       return { ...dataToSave, id: docRef.id } as Composition;
     });
   }
@@ -108,7 +124,7 @@ export class FirebaseCompositionService implements ICompositionService {
       `compositions/${composition.id}`,
       composition,
       async () => {
-        const docRef = this.getCompositionDoc(composition.id!);
+        const docRef = await this.getCompositionDoc(composition.id!);
         const dataToUpdate = { ...composition } as any;
         delete dataToUpdate.id;
 
@@ -121,7 +137,7 @@ export class FirebaseCompositionService implements ICompositionService {
 
   async delete(id: string): Promise<void> {
     return this.logger.track('DELETE_COMPOSITION', `compositions/${id}`, null, async () => {
-      const docRef = this.getCompositionDoc(id);
+      const docRef = await this.getCompositionDoc(id);
       await deleteDoc(docRef);
     });
   }

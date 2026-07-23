@@ -74,11 +74,18 @@ export interface SectionVersion {
   audioUrl?: string;
 }
 
+export interface ChordSequenceItem {
+  chord: string;
+  duration: number; // in beats, e.g. 4, 2, 1
+}
+
 export interface Section {
   id: string;
   type: SectionType;
   order: number;
-  chordProgression: string;
+  chordProgression: string; // Serialized ChordSequenceItem[]
+  bpm?: number;
+  customBpm?: boolean;
   activeVersionId: string;
   versions: SectionVersion[];
 }
@@ -92,4 +99,6 @@ export interface Composition {
   sections: Section[];
   structures: StructureDefinition[]; // User-managed structure types
   updatedAt?: string;
+  key?: string;
+  bpm?: number;
 }

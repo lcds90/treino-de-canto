@@ -1,71 +1,149 @@
 <template>
-  <q-page class="bg-dark-page text-white font-outfit" style="min-height: 100vh;">
+  <q-page class="bg-dark-page text-white font-outfit column no-wrap" :style="pageStyle" style="overflow: hidden;">
 
     <!-- ════════════════════════════════════════ -->
     <!-- TELA INICIAL – LISTAGEM DAS COMPOSIÇÕES  -->
     <!-- ════════════════════════════════════════ -->
-    <div v-if="!store.activeComposition" class="flex flex-center" style="min-height: 100vh;">
-      <div class="selection-card q-pa-xl text-center shadow-12 animate-fade">
-        <q-icon name="queue_music" size="80px" color="secondary" class="q-mb-md" />
-        <h4 class="text-h4 text-weight-bold text-white q-mt-none q-mb-xs">Suas Composições</h4>
-        <p class="text-subtitle2 text-grey-4 q-mb-lg">
-          Organize suas letras, cifras e melodias em um só lugar.
-        </p>
-
-        <!-- Criar Nova Composição -->
-        <div class="row q-gutter-sm justify-center q-mb-lg">
-          <q-input
-            v-model="newTitle"
-            dense filled dark color="secondary"
-            placeholder="Nome da nova música..."
-            class="new-title-input"
-            @keyup.enter="handleCreate"
-          />
-          <q-btn color="secondary" label="Criar Música" icon="add" class="br-8 text-weight-bold" @click="handleCreate" />
+    <div v-if="!store.activeComposition" class="q-pa-lg animate-fade column no-wrap" style="max-width: 1000px; margin: 0 auto; height: 100%; width: 100%;">
+      <div class="row items-center q-mb-md q-pt-sm col-auto">
+        <q-icon name="queue_music" size="48px" color="secondary" class="q-mr-md" />
+        <div>
+          <h1 class="text-h4 text-weight-bolder text-white q-my-none">{{ $t('composition.title') }}</h1>
+          <div class="text-subtitle2 text-grey-4">{{ $t('composition.subtitle') }}</div>
         </div>
-
-        <q-separator dark class="q-my-md" />
-
-        <!-- Lista existente -->
-        <div v-if="store.compositions.length > 0" class="text-left">
-          <div class="text-caption text-grey-5 q-mb-sm">Recentes:</div>
-          <q-list dark separator class="rounded-borders bg-dark-card border-translucent">
-            <q-item
-              v-for="comp in store.compositions"
-              :key="comp.id ?? comp.title"
-              clickable v-ripple
-              @click="handleSelect(comp.id!)"
-              class="q-py-sm"
-            >
-              <q-item-section avatar>
-                <q-icon name="music_note" color="secondary" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label class="text-weight-bold">{{ comp.title }}</q-item-label>
-                <q-item-label caption class="text-grey-5">
-                  {{ comp.sections?.length || 0 }} seções • {{ formatDate(comp.updatedAt) }}
-                </q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <q-btn flat round dense icon="delete" color="red-5" @click.stop="handleDelete(comp.id!)" />
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </div>
-        <p v-else class="text-caption text-grey-6 q-mt-md">Nenhuma composição criada ainda.</p>
       </div>
+
+      <div class="row q-col-gutter-md q-mb-md items-stretch col-auto">
+        <!-- Criar Nova Composição -->
+        <div class="col-12 col-md-5">
+          <q-card class="bg-dark-card border-translucent q-pa-md" style="border-radius: 12px; height: 100%;">
+            <div class="text-subtitle2 text-weight-bold text-white q-mb-sm">{{ $t('composition.newMusic') }}</div>
+            <div class="row q-gutter-sm no-wrap">
+              <q-input
+                v-model="newTitle"
+                dense filled dark color="secondary"
+                :placeholder="$t('composition.placeholderNewSong')"
+                class="col"
+                @keyup.enter="handleCreate"
+              />
+              <q-btn color="secondary" :label="$t('composition.create')" icon="add" class="br-8 text-weight-bold" @click="handleCreate" />
+            </div>
+          </q-card>
+        </div>
+        
+        <!-- Filtros de Busca e Data -->
+        <div class="col-12 col-md-7">
+          <q-card class="bg-dark-card border-translucent q-pa-md" style="border-radius: 12px;">
+            <div class="text-subtitle2 text-weight-bold text-white q-mb-sm">{{ $t('composition.filters') }}</div>
+            <div class="row q-col-gutter-sm">
+              <div class="col-12 col-sm-6">
+                <q-input
+                  v-model="searchQuery"
+                  dense filled dark color="secondary"
+                  :placeholder="$t('composition.searchPlaceholder')"
+                  clearable
+                >
+                  <template v-slot:prepend>
+                    <q-icon name="search" color="grey-5" />
+                  </template>
+                </q-input>
+              </div>
+              <div class="col-12 col-sm-6">
+                <q-input
+                  :model-value="dateLabel"
+                  dense filled dark color="secondary"
+                  :placeholder="$t('composition.datePlaceholder')"
+                  readonly
+                  clearable
+                  @clear="filterDate = null"
+                >
+                  <template v-slot:append>
+                    <q-icon name="event" class="cursor-pointer" color="grey-5">
+                      <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                        <q-date v-model="filterDate" range minimal mask="YYYY-MM-DD" color="secondary">
+                          <div class="row items-center justify-end">
+                            <q-btn v-close-popup :label="$t('composition.cancel')" color="grey" flat @click="filterDate = null" />
+                            <q-btn v-close-popup label="Ok" color="secondary" flat />
+                          </div>
+                        </q-date>
+                      </q-popup-proxy>
+                    </q-icon>
+                  </template>
+                </q-input>
+              </div>
+            </div>
+          </q-card>
+        </div>
+      </div>
+
+      <!-- Listagem scrollável -->
+      <q-card class="bg-dark-card border-translucent col column no-wrap" style="border-radius: 12px; overflow: hidden; min-height: 0;">
+        <q-card-section class="q-py-md row items-center justify-between col-auto">
+          <div class="text-subtitle1 text-weight-bold text-white">
+            {{ $t('composition.songsCount', { count: filteredCompositions.length }) }}
+          </div>
+          <q-btn
+            v-if="searchQuery || filterDate"
+            flat color="secondary"
+            :label="$t('composition.clearFilters')"
+            size="sm"
+            @click="clearFilters"
+          />
+        </q-card-section>
+        <q-separator dark class="col-auto" />
+        <q-card-section class="q-pa-none col" style="min-height: 0;">
+          <q-scroll-area style="height: 100%;" class="q-px-md">
+            <div v-if="filteredCompositions.length > 0">
+              <q-list dark separator>
+                <q-item
+                  v-for="comp in filteredCompositions"
+                  :key="comp.id ?? comp.title"
+                  clickable v-ripple
+                  @click="handleSelect(comp.id!)"
+                  class="q-py-md"
+                >
+                  <q-item-section avatar>
+                    <q-icon name="music_note" color="secondary" size="md" />
+                  </q-item-section>
+                  <q-item-section>
+                    <q-item-label class="text-weight-bold text-subtitle1">{{ comp.title }}</q-item-label>
+                    <q-item-label caption class="text-grey-4">
+                      {{ $t('composition.songSections', { count: comp.sections?.length || 0, date: formatDate(comp.updatedAt) }) }}
+                    </q-item-label>
+                  </q-item-section>
+                  <q-item-section side>
+                    <div class="row items-center q-gutter-sm">
+                      <q-btn flat round dense icon="chevron_right" color="grey-4" />
+                      <q-btn flat round dense icon="delete" color="red-5" @click.stop="handleDelete(comp.id!)">
+                        <q-tooltip>{{ $t('composition.deleteTitle') }}</q-tooltip>
+                      </q-btn>
+                    </div>
+                  </q-item-section>
+                </q-item>
+              </q-list>
+            </div>
+            <div v-else class="flex flex-center q-pa-xl text-center" style="min-height: 380px;">
+              <div>
+                <q-icon name="search_off" size="64px" color="grey-6" class="q-mb-md" />
+                <div class="text-subtitle1 text-weight-bold text-grey-4">{{ $t('composition.noSongs') }}</div>
+                <div class="text-caption text-grey-6">{{ $t('composition.noSongsSub') }}</div>
+              </div>
+            </div>
+          </q-scroll-area>
+        </q-card-section>
+      </q-card>
     </div>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!-- WORKSPACE – EDIÇÃO DA COMPOSIÇÃO ATIVA EM ABAS -->
     <!-- ═══════════════════════════════════════════════ -->
-    <div v-else class="column" style="min-height: 100vh;">
+    <div v-else class="column no-wrap col" style="height: 100%; overflow: hidden;">
 
       <!-- ─── Cabeçalho fixo ─── -->
-      <div class="workspace-header row items-center q-px-lg q-py-sm no-wrap">
+      <div class="workspace-header row items-center q-px-lg q-py-sm no-wrap col-auto q-gutter-x-md">
         <!-- Voltar -->
-        <q-btn flat round dense icon="arrow_back" color="grey-4" class="q-mr-sm" @click="backToList">
-          <q-tooltip>Voltar para lista</q-tooltip>
+        <q-btn flat round dense icon="arrow_back" color="grey-4" @click="backToList">
+          <q-tooltip>{{ $t('composition.cancel') }}</q-tooltip>
         </q-btn>
 
         <!-- Título editável -->
@@ -74,128 +152,123 @@
           borderless dark color="secondary"
           class="col title-input"
           input-style="font-size: 22px; font-weight: 800; font-family: 'Outfit', sans-serif; padding: 0;"
-          placeholder="Título da música..."
+          :placeholder="$t('composition.titlePlaceholder')"
         />
 
+        <!-- Tabs inline no Desktop/Tablet -->
+        <q-tabs
+          v-model="activeTab"
+          dense
+          shrink
+          class="workspace-tabs text-weight-bold gt-xs"
+          active-color="secondary"
+          indicator-color="secondary"
+        >
+          <q-tab name="composition" icon="music_note" :label="$t('composition.tabs.composition')" />
+          <q-tab name="structure" icon="settings" :label="$t('composition.tabs.structure')" />
+          <q-tab name="freewriting" icon="psychology" :label="$t('composition.tabs.freewriting')" />
+        </q-tabs>
+
         <!-- Status autosave -->
-        <div class="row items-center q-gutter-x-xs text-grey-6 q-mx-md">
+        <div class="row items-center q-gutter-x-xs text-grey-6 col-auto">
           <q-icon
             :name="store.isSaving ? 'cloud_upload' : 'cloud_done'"
             :color="store.isSaving ? 'warning' : 'positive'"
             size="xs"
           />
-          <span class="text-caption gt-xs">{{ store.isSaving ? 'Salvando...' : 'Salvo' }}</span>
+          <span class="text-caption gt-sm">{{ store.isSaving ? $t('composition.saving') : $t('composition.saved') }}</span>
         </div>
       </div>
 
-      <!-- ─── Tabs de navegação ─── -->
+      <!-- Tabs embaixo apenas no Mobile (lt-sm) -->
       <q-tabs
         v-model="activeTab"
         dense
-        align="left"
-        class="workspace-tabs q-px-md"
+        align="justify"
+        class="workspace-tabs col-auto lt-sm"
         active-color="secondary"
         indicator-color="secondary"
       >
-        <q-tab name="composition" icon="music_note" label="Composição" />
-        <q-tab name="structure" icon="settings" label="Estrutura da Música" />
-        <q-tab name="freewriting" icon="psychology" label="Escrita Livre" />
+        <q-tab name="composition" icon="music_note" />
+        <q-tab name="structure" icon="settings" />
+        <q-tab name="freewriting" icon="psychology" />
       </q-tabs>
 
-      <q-separator dark />
+      <q-separator dark class="col-auto" />
 
       <!-- ─── Painéis das Abas ─── -->
-      <q-tab-panels v-model="activeTab" animated class="bg-transparent col" keep-alive>
+      <q-tab-panels v-model="activeTab" animated class="bg-transparent col column no-wrap" keep-alive style="min-height: 0;">
 
         <!-- ┌── ABA: COMPOSIÇÃO ─────────────────────────────────────────┐ -->
-        <q-tab-panel name="composition" class="q-pa-lg">
+        <q-tab-panel name="composition" class="q-pa-lg col column no-wrap" style="height: 100%; min-height: 0;">
+          <SongGlobalPlayer class="col-auto q-mb-md" />
+          <q-scroll-area class="col" style="height: 100%; width: 100%;">
+            <!-- Lista de seções -->
+            <draggable
+              v-model="activeSections"
+              group="sections"
+              item-key="id"
+              handle=".drag-handle"
+              ghost-class="ghost-section"
+              :animation="300"
+              class="column q-gutter-y-md"
+            >
+              <template #item="{ element, index }">
+                <SectionBlock :section="element" :index="index" />
+              </template>
+            </draggable>
 
-          <!-- Lista de seções -->
-          <draggable
-            v-model="activeSections"
-            group="sections"
-            item-key="id"
-            handle=".drag-handle"
-            ghost-class="ghost-section"
-            :animation="300"
-            class="column q-gutter-y-md"
-          >
-            <template #item="{ element, index }">
-              <SectionBlock :section="element" :index="index" />
-            </template>
-          </draggable>
-
-          <!-- Card de adicionar seção -->
-          <div class="add-section-card q-mt-md row items-center q-pa-md" @click.stop>
-            <q-icon name="add_circle_outline" color="secondary" size="md" class="q-mr-md" />
-            <div class="col">
-              <div class="text-subtitle2 text-grey-3 q-mb-xs">Adicionar nova seção</div>
-              <div class="row q-gutter-sm items-center">
-                <q-select
-                  v-model="newSectionType"
-                  :options="sectionTypeOptions"
-                  dense filled dark color="secondary"
-                  label="Tipo"
-                  class="new-section-select"
-                  emit-value map-options
-                />
-                <q-btn color="secondary" icon="add" label="Criar" dense class="br-8" @click="addSection" />
+            <!-- Card de adicionar seção -->
+            <div class="add-section-card q-mt-md row items-center q-pa-md" @click.stop>
+              <q-icon name="add_circle_outline" color="secondary" size="md" class="q-mr-md" />
+              <div class="col">
+                <div class="text-subtitle2 text-grey-3 q-mb-xs">{{ $t('composition.addSection') }}</div>
+                <div class="row q-gutter-sm items-center">
+                  <q-select
+                    v-model="newSectionType"
+                    :options="sectionTypeOptions"
+                    dense filled dark color="secondary"
+                    :label="$t('composition.type')"
+                    class="new-section-select"
+                    emit-value map-options
+                  />
+                  <q-btn color="secondary" icon="add" :label="$t('composition.create')" dense class="br-8" @click="addSection" />
+                </div>
               </div>
             </div>
-          </div>
-
+          </q-scroll-area>
         </q-tab-panel>
 
         <!-- ┌── ABA: ESTRUTURA DA MÚSICA ────────────────────────────────┐ -->
-        <q-tab-panel name="structure" class="q-pa-lg">
-          <div style="max-width: 560px;">
-            <CompositionSidebar />
-          </div>
+        <q-tab-panel name="structure" class="q-pa-lg col column no-wrap" style="height: 100%; min-height: 0;">
+          <q-scroll-area class="col" style="height: 100%; width: 100%;">
+            <div style="max-width: 560px;">
+              <CompositionSidebar />
+            </div>
+          </q-scroll-area>
         </q-tab-panel>
 
         <!-- ┌── ABA: ESCRITA LIVRE ──────────────────────────────────────┐ -->
-        <q-tab-panel name="freewriting" class="q-pa-lg">
-          <div class="freewriting-panel" style="max-width: 800px;">
-            <div class="row items-center q-mb-md">
-              <q-icon name="psychology" color="secondary" size="sm" class="q-mr-sm" />
-              <div class="text-h6 text-weight-bold">Escrita Livre — Brainstorm</div>
+        <q-tab-panel name="freewriting" class="q-pa-lg col column no-wrap" style="height: 100%; min-height: 0;">
+          <q-scroll-area class="col" style="height: 100%; width: 100%;">
+            <div class="freewriting-panel" style="max-width: 800px;">
+              <div class="row items-center q-mb-md">
+                <q-icon name="psychology" color="secondary" size="sm" class="q-mr-sm" />
+                <div class="text-h6 text-weight-bold">{{ $t('composition.freewritingTitle') }}</div>
+              </div>
+              <p class="text-caption text-grey-4 q-mb-md">
+                {{ $t('composition.freewritingCaption') }}
+              </p>
+
+              <q-editor
+                v-model="freewritingText"
+                class="freewriting-editor"
+                min-height="420px"
+                :toolbar="freewritingToolbar"
+                placeholder="Comece a digitar sua tempestade de ideias aqui..."
+              />
             </div>
-            <p class="text-caption text-grey-4 q-mb-md">
-              Escreva ideias soltas, sentimentos, rimas e rascunhos. O texto é salvo automaticamente junto com a música.
-              Suporta <strong>Markdown</strong>: **negrito**, *itálico*, listas, etc.
-            </p>
-
-            <!-- Toggle edit / preview -->
-            <div class="row items-center justify-between q-mb-sm">
-              <div class="text-caption text-grey-5">{{ freewritingPreview ? 'Modo preview' : 'Modo edição' }}</div>
-              <q-btn
-                flat dense round size="sm"
-                :icon="freewritingPreview ? 'edit' : 'preview'"
-                :color="freewritingPreview ? 'secondary' : 'grey-4'"
-                @click="freewritingPreview = !freewritingPreview"
-              >
-                <q-tooltip>{{ freewritingPreview ? 'Editar' : 'Pré-visualizar Markdown' }}</q-tooltip>
-              </q-btn>
-            </div>
-
-            <!-- Editor -->
-            <q-input
-              v-if="!freewritingPreview"
-              v-model="freewritingText"
-              type="textarea"
-              filled dark color="secondary"
-              rows="20"
-              placeholder="Comece a digitar sua tempestade de ideias... (suporta **Markdown**)"
-              input-style="font-family: 'Outfit', sans-serif; font-size: 15px; line-height: 1.7;"
-            />
-
-            <!-- Preview -->
-            <div
-              v-else
-              class="markdown-preview q-pa-lg"
-              v-html="freewritingHtml"
-            />
-          </div>
+          </q-scroll-area>
         </q-tab-panel>
 
       </q-tab-panels>
@@ -205,23 +278,99 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { marked } from 'marked';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useCompositionStore } from 'src/stores/composition-store';
 import { useQuasar } from 'quasar';
 import draggable from 'vuedraggable';
 import type { SectionType } from 'src/components/models';
 import CompositionSidebar from 'src/components/CompositionSidebar.vue';
 import SectionBlock from 'src/components/SectionBlock.vue';
+import SongGlobalPlayer from 'src/components/SongGlobalPlayer.vue';
 
 const $q = useQuasar();
 const store = useCompositionStore();
+const { t } = useI18n();
+
+// ── Medição Dinâmica do Header ──
+const headerHeight = ref(98);
+
+const updateHeaderHeight = () => {
+  const headerEl = document.querySelector('header.q-header');
+  if (headerEl) {
+    headerHeight.value = headerEl.clientHeight;
+  }
+};
+
+const pageStyle = computed(() => ({
+  height: `calc(100vh - ${headerHeight.value}px)`,
+  minHeight: `calc(100vh - ${headerHeight.value}px) !important`,
+}));
 
 // ── Estado ──
 const activeTab = ref<'composition' | 'structure' | 'freewriting'>('composition');
 const newTitle = ref('');
 const newSectionType = ref<SectionType>('VERSE');
-const freewritingPreview = ref(false);
+
+// ── Filtros ──
+const searchQuery = ref('');
+const filterDate = ref<string | { from: string; to: string } | null>(null);
+
+const clearFilters = () => {
+  searchQuery.value = '';
+  filterDate.value = null;
+};
+
+const dateLabel = computed(() => {
+  if (!filterDate.value) return '';
+  if (typeof filterDate.value === 'string') {
+    return filterDate.value.replace(/\//g, '-');
+  }
+  const from = filterDate.value.from.replace(/\//g, '-');
+  const to = filterDate.value.to.replace(/\//g, '-');
+  return t('composition.dateRangeJoin', { from, to });
+});
+
+const filteredCompositions = computed(() => {
+  let list = store.compositions;
+
+  if (searchQuery.value.trim()) {
+    const q = searchQuery.value.toLowerCase().trim();
+    list = list.filter((c) => c.title.toLowerCase().includes(q));
+  }
+
+  if (filterDate.value) {
+    if (typeof filterDate.value === 'string') {
+      const normalizedFilter = filterDate.value.replace(/\//g, '-');
+      list = list.filter((c) => {
+        if (!c.updatedAt) return false;
+        const compDate = c.updatedAt.split('T')[0];
+        return compDate ? compDate === normalizedFilter : false;
+      });
+    } else if (typeof filterDate.value === 'object' && filterDate.value.from && filterDate.value.to) {
+      const fromNormalized = filterDate.value.from.replace(/\//g, '-');
+      const toNormalized = filterDate.value.to.replace(/\//g, '-');
+
+      list = list.filter((c) => {
+        if (!c.updatedAt) return false;
+        const compDate = c.updatedAt.split('T')[0];
+        return compDate ? (compDate >= fromNormalized && compDate <= toNormalized) : false;
+      });
+    }
+  }
+
+  return list;
+});
+
+// Toolbar do q-editor para a Escrita Livre
+const freewritingToolbar = [
+  ['bold', 'italic', 'underline', 'strike'],
+  ['unordered', 'ordered'],
+  ['undo', 'redo'],
+  [{ label: 'Título', fixedLabel: true, list: 'no-icons', options: ['h1', 'h2', 'h3', 'p'] }],
+  ['hr', 'link'],
+  ['removeFormat'],
+];
 
 // ── Opções de tipo de seção vindas das estruturas da composição ──
 const sectionTypeOptions = computed(() =>
@@ -245,18 +394,17 @@ const freewritingText = computed({
   },
 });
 
-const freewritingHtml = computed(() => {
-  const text = freewritingText.value;
-  return text
-    ? (marked.parse(text) as string)
-    : '<em style="color:#555">Sem conteúdo ainda. Clique em editar para começar.</em>';
-});
-
 // ── Ciclo de vida ──
 onMounted(async () => {
-  $q.loading.show({ message: 'Carregando composições...' });
+  updateHeaderHeight();
+  window.addEventListener('resize', updateHeaderHeight);
+  $q.loading.show({ message: t('composition.loadingCompositions') });
   await store.fetchCompositions();
   $q.loading.hide();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', updateHeaderHeight);
 });
 
 // ── Ações ──
@@ -266,7 +414,7 @@ const addSection = () => {
 
 const handleCreate = async () => {
   if (!newTitle.value.trim()) {
-    $q.notify({ message: 'Por favor, digite um título.', color: 'warning', icon: 'warning' });
+    $q.notify({ message: t('composition.placeholderNewSong'), color: 'warning', icon: 'warning' });
     return;
   }
   try {
@@ -274,12 +422,12 @@ const handleCreate = async () => {
     newTitle.value = '';
     activeTab.value = 'composition';
   } catch {
-    $q.notify({ message: 'Falha ao criar música. Faça login novamente.', color: 'negative', icon: 'warning' });
+    $q.notify({ message: t('composition.errorCreate'), color: 'negative', icon: 'warning' });
   }
 };
 
 const handleSelect = async (id: string) => {
-  $q.loading.show({ message: 'Carregando música...' });
+  $q.loading.show({ message: t('composition.loadingSong') });
   await store.selectComposition(id);
   activeTab.value = 'composition';
   $q.loading.hide();
@@ -287,15 +435,15 @@ const handleSelect = async (id: string) => {
 
 const handleDelete = (id: string) => {
   $q.dialog({
-    title: 'Excluir Composição',
-    message: 'Tem certeza? Todos os dados desta música, incluindo letras, gravações e seções, serão excluídos permanentemente. <b>Esta ação é irreversível.</b>',
+    title: t('composition.deleteTitle'),
+    message: t('composition.deleteConfirm'),
     html: true,
-    cancel: { label: 'Cancelar', flat: true, color: 'grey-4' },
-    ok: { label: 'Excluir', color: 'red-5' },
+    cancel: { label: t('composition.cancel'), flat: true, color: 'grey-4' },
+    ok: { label: t('composition.deleteBtn'), color: 'red-5' },
     persistent: true,
   }).onOk(() => {
     void store.deleteComposition(id).then(() => {
-      $q.notify({ message: 'Composição excluída.', color: 'warning', icon: 'delete' });
+      $q.notify({ message: t('composition.successDelete'), color: 'warning', icon: 'delete' });
     });
   });
 };

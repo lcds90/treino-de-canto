@@ -19,5 +19,6 @@ export const settingsService: ISettingsService = new FirebaseSettingsService(app
 export const compositionService: ICompositionService = new FirebaseCompositionService(appLogger);
 
 export * from './audio-synthesizer';
+export * from './chord-synthesizer';
 export * from './vocal-exercise-generator';
-export * from './firebase/CompositionService'; // Exportando também os helpers do IndexedDB se necessário
+export * from './firebase/CompositionService';

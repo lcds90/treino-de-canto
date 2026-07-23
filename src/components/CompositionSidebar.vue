@@ -3,10 +3,10 @@
     <!-- ── Cabeçalho ── -->
     <div class="row items-center q-mb-lg">
       <q-icon name="settings" color="secondary" size="sm" class="q-mr-sm" />
-      <div class="text-subtitle1 text-weight-bold">Estrutura da Música</div>
+      <div class="text-subtitle1 text-weight-bold">{{ $t('composition.sidebarTitle') }}</div>
     </div>
     <p class="text-caption text-grey-5 q-mb-lg" style="line-height: 1.5;">
-      Gerencie os tipos de seção disponíveis para esta composição. As opções padrão não podem ser excluídas.
+      {{ $t('composition.sidebarCaption') }}
     </p>
 
     <!-- ── Lista de Estruturas ── -->
@@ -31,7 +31,7 @@
               class="my-color-picker"
             />
           </q-menu>
-          <q-tooltip>Alterar cor</q-tooltip>
+          <q-tooltip>{{ $t('composition.changeColor') }}</q-tooltip>
         </q-btn>
 
         <!-- Nome (editável inline) -->
@@ -57,7 +57,7 @@
               text-color="grey-4"
               class="q-ml-xs"
               style="font-size:9px;"
-            >padrão</q-badge>
+            >{{ $t('composition.builtinBadge') }}</q-badge>
           </template>
         </div>
 
@@ -66,22 +66,22 @@
           <!-- Lápis de edição de nome -->
           <template v-if="editingId === struct.id">
             <q-btn flat round dense icon="check" color="positive" size="xs" @click="saveEdit">
-              <q-tooltip>Salvar</q-tooltip>
+              <q-tooltip>{{ $t('composition.save') }}</q-tooltip>
             </q-btn>
             <q-btn flat round dense icon="close" color="grey-5" size="xs" @click="cancelEdit">
-              <q-tooltip>Cancelar</q-tooltip>
+              <q-tooltip>{{ $t('composition.cancel') }}</q-tooltip>
             </q-btn>
           </template>
           <template v-else>
             <q-btn flat round dense icon="edit" color="grey-4" size="xs" @click="startEdit(struct)">
-              <q-tooltip>Editar nome</q-tooltip>
+              <q-tooltip>{{ $t('composition.editName') }}</q-tooltip>
             </q-btn>
             <q-btn
               flat round dense icon="delete_outline" color="red-4" size="xs"
               :disabled="struct.isBuiltin"
               @click="confirmDeleteStructure(struct)"
             >
-              <q-tooltip>{{ struct.isBuiltin ? 'Estruturas padrão não podem ser excluídas' : 'Excluir estrutura' }}</q-tooltip>
+              <q-tooltip>{{ struct.isBuiltin ? $t('composition.cantDeleteBuiltin') : $t('composition.deleteStructure') }}</q-tooltip>
             </q-btn>
           </template>
         </div>
@@ -91,12 +91,12 @@
     <q-separator dark class="q-my-md" />
 
     <!-- ── Adicionar Nova Estrutura ── -->
-    <div class="text-caption text-grey-4 q-mb-sm text-weight-bold">Nova estrutura personalizada</div>
+    <div class="text-caption text-grey-4 q-mb-sm text-weight-bold">{{ $t('composition.customStructureTitle') }}</div>
     <div class="column q-gutter-y-sm">
       <q-input
         v-model="newStructName"
         dense filled dark color="secondary"
-        label="Nome (ex: Solo, Narração...)"
+        :placeholder="$t('composition.customStructurePlaceholder')"
         class="full-width"
       />
       <div class="row items-center q-gutter-sm">
@@ -106,12 +106,12 @@
           <q-menu anchor="bottom left" self="top left">
             <q-color v-model="newStructColor" no-header no-footer class="my-color-picker" />
           </q-menu>
-          <q-tooltip>Cor</q-tooltip>
+          <q-tooltip>{{ $t('composition.colorTooltip') }}</q-tooltip>
         </q-btn>
         <q-btn
           color="secondary"
           icon="add"
-          label="Criar"
+          :label="$t('composition.create')"
           dense
           class="br-8 col"
           :disable="!newStructName.trim()"
@@ -124,12 +124,14 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useQuasar } from 'quasar';
 import type { StructureDefinition } from 'src/components/models';
 import { useCompositionStore } from 'src/stores/composition-store';
 
 const $q = useQuasar();
 const store = useCompositionStore();
+const { t } = useI18n();
 
 // Estruturas da composição ativa (com fallback para padrões)
 const structures = computed<StructureDefinition[]>(() => {
@@ -166,21 +168,21 @@ const handleAddStructure = () => {
   store.addStructure(newStructName.value.trim(), newStructColor.value);
   newStructName.value = '';
   newStructColor.value = '#78909C';
-  $q.notify({ message: 'Estrutura adicionada!', color: 'positive', icon: 'check', timeout: 1200 });
+  $q.notify({ message: t('composition.structureAdded'), color: 'positive', icon: 'check', timeout: 1200 });
 };
 
 // ── Confirmação ao deletar ──
 const confirmDeleteStructure = (struct: StructureDefinition) => {
   $q.dialog({
-    title: 'Excluir estrutura',
-    message: `Tem certeza que deseja excluir "<b>${struct.name}</b>"? Esta ação é irreversível e as seções deste tipo permanecerão sem tipo correspondente.`,
+    title: t('composition.deleteStructureTitle'),
+    message: t('composition.deleteStructureConfirm', { name: struct.name }),
     html: true,
-    cancel: { label: 'Cancelar', flat: true, color: 'grey-4' },
-    ok: { label: 'Excluir', color: 'red-5' },
+    cancel: { label: t('composition.cancel'), flat: true, color: 'grey-4' },
+    ok: { label: t('composition.deleteBtn'), color: 'red-5' },
     persistent: true,
   }).onOk(() => {
     store.deleteStructure(struct.id);
-    $q.notify({ message: 'Estrutura excluída.', color: 'warning', icon: 'delete', timeout: 1200 });
+    $q.notify({ message: t('composition.structureDeleted'), color: 'warning', icon: 'delete', timeout: 1200 });
   });
 };
 </script>

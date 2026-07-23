@@ -13,7 +13,7 @@
       <q-card-section class="row items-center q-pb-none">
         <div class="text-h6 font-bold flex items-center">
           <q-icon name="psychology" class="q-mr-sm text-secondary" size="md" />
-          Escrita Livre (Brainstorm)
+          {{ $t('composition.freewritingTitle') }}
         </div>
         <q-space />
         <q-btn icon="close" flat round dense v-close-popup class="text-grey-5" />
@@ -21,24 +21,19 @@
 
       <q-card-section class="q-pt-md">
         <p class="text-caption text-grey-4">
-          Escreva aqui suas ideias soltas, sentimentos, rimas e rascunhos. Esse texto é geral para
-          toda a música e é salvo automaticamente.
+          {{ $t('composition.freewritingCaption') }}
         </p>
-        <q-input
+        <q-editor
           v-model="text"
-          type="textarea"
-          filled
-          dark
-          color="secondary"
-          rows="15"
-          placeholder="Comece a digitar sua tempestade de ideias aqui..."
-          class="freewriting-input"
-          input-style="font-family: 'Outfit', sans-serif; font-size: 15px; line-height: 1.6;"
+          class="freewriting-editor"
+          min-height="320px"
+          :toolbar="richToolbar"
+          :placeholder="$t('composition.freewritingPlaceholder')"
         />
       </q-card-section>
 
       <q-card-actions align="right" class="q-px-md q-pb-md">
-        <q-btn flat label="Fechar" color="grey-4" v-close-popup class="br-8" />
+        <q-btn flat :label="$t('composition.close')" color="grey-4" v-close-popup class="br-8" />
       </q-card-actions>
     </q-card>
   </q-dialog>
@@ -47,6 +42,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useCompositionStore } from 'src/stores/composition-store';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -57,6 +53,7 @@ const emit = defineEmits<{
 }>();
 
 const store = useCompositionStore();
+const { t } = useI18n();
 
 const isOpen = computed({
   get: () => props.modelValue,
@@ -71,6 +68,16 @@ const text = computed({
     }
   },
 });
+
+// Toolbar do q-editor (Rich Text)
+const richToolbar = [
+  ['bold', 'italic', 'underline', 'strike'],
+  ['unordered', 'ordered'],
+  ['undo', 'redo'],
+  [{ label: t('composition.titleLabel'), fixedLabel: true, list: 'no-icons', options: ['h1', 'h2', 'h3', 'p'] }],
+  ['hr', 'link'],
+  ['removeFormat'],
+];
 </script>
 
 <style scoped>
@@ -78,11 +85,39 @@ const text = computed({
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
 
-.freewriting-input :deep(.q-field__control) {
+.freewriting-editor {
   border-radius: 12px;
-  background: rgba(10, 10, 15, 0.4) !important;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
 }
+.freewriting-editor :deep(.q-editor__toolbar) {
+  background: rgba(10, 10, 18, 0.7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.freewriting-editor :deep(.q-editor__toolbar .q-btn) {
+  color: #a1a1aa;
+}
+.freewriting-editor :deep(.q-editor__toolbar .q-btn:hover) {
+  color: #26a69a;
+}
+.freewriting-editor :deep(.q-editor__content) {
+  background: rgba(10, 10, 18, 0.45);
+  color: #d4d4d8;
+  line-height: 1.75;
+  border: none;
+}
+.freewriting-editor :deep(.q-editor__content h1),
+.freewriting-editor :deep(.q-editor__content h2),
+.freewriting-editor :deep(.q-editor__content h3) {
+  color: #ffffff;
+  margin: 0.4em 0 0.2em;
+}
+.freewriting-editor :deep(.q-editor__content strong) { color: #f4f4f5; }
+.freewriting-editor :deep(.q-editor__content em)     { color: #a1a1aa; }
+.freewriting-editor :deep(.q-editor__content p)      { margin: 0.35em 0; }
+.freewriting-editor :deep(.q-editor__content ul),
+.freewriting-editor :deep(.q-editor__content ol)     { padding-left: 1.4em; margin: 0.35em 0; }
 
 .br-8 {
   border-radius: 8px;
