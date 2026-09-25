@@ -47,7 +47,5 @@ O projeto adere ao princípio de Responsabilidade Única (Single Responsibility)
 - **Idioma:** O idioma principal do projeto, interface e documentação é o **Português do Brasil**. Mantenha mensagens, textos na UI e logs de interface em português. No código (variáveis, funções, métodos), siga o padrão de nomenclatura adotado pelos arquivos adjacentes (geralmente inglês).
 - **Atenção aos imports:** Ao criar ou atualizar arquivos, certifique-se de importar corretamente o Vue (`ref`, `computed`), Pinia, ou componentes/plugins do Quasar.
 - **Configurações:** Não altere configurações críticas (`quasar.config.ts`, `firebase.json`, `package.json`, regras de segurança do Firestore) a menos que explicitamente solicitado.
-- **Caveman Style:** Responda de forma ultraconcisa (sem introduções amigáveis, vá direto à resposta/código, sem explicar código a menos que solicitado, use listas curtas).
-- **Firecrawl Data Cleaner:** Ao ler páginas web, ignore `<nav>`, `<header>`, `<footer>` e scripts JS. Extraia apenas texto puro para reduzir o payload.
 
 Siga estas diretrizes de forma consistente para manter a integridade, escalabilidade e manutenibilidade do código-fonte.
