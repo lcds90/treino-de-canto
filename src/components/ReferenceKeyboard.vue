@@ -126,7 +126,7 @@ import {
   type VocalRangeInfo,
 } from 'src/services';
 
-const props = defineProps<{
+defineProps<{
   hideClose?: boolean;
   large?: boolean;
 }>();
@@ -135,7 +135,7 @@ const $q = useQuasar();
 const settingsStore = useSettingsStore();
 
 const activeMidiNotes = ref<Set<number>>(new Set());
-let midiAccess: any = null;
+let midiAccess: MIDIAccess | null = null;
 
 // Atalhos do teclado QWERTY (Z-X-C... e Q-W-E...)
 const KEY_MAP: Record<string, { type: 'white' | 'black'; index: number }> = {
@@ -216,8 +216,11 @@ const getShortcutForBlackKey = (index: number): string => {
   return blackShortcuts[index] || '';
 };
 
-const onMIDIMessage = (event: any) => {
-  const [status, note, velocity] = event.data;
+const onMIDIMessage = (event: MIDIMessageEvent) => {
+  if (!event.data || event.data.length < 3) return;
+  const status = event.data[0]!;
+  const note = event.data[1]!;
+  const velocity = event.data[2]!;
   const command = status & 0xf0;
 
   if (command === 0x90 && velocity > 0) {
@@ -236,13 +239,14 @@ const setupMIDI = async () => {
       for (const input of midiAccess.inputs.values()) {
         input.onmidimessage = onMIDIMessage;
       }
-      midiAccess.onstatechange = (e: any) => {
-        if (e.port.type === 'input') {
-          if (e.port.state === 'connected') {
-            e.port.onmidimessage = onMIDIMessage;
-          } else if (e.port.state === 'disconnected') {
-            e.port.onmidimessage = null;
-          }
+      midiAccess.onstatechange = (e: MIDIConnectionEvent) => {
+        const port = e.port;
+        if (!port || port.type !== 'input') return;
+        const inputPort = port as MIDIInput;
+        if (inputPort.state === 'connected') {
+          inputPort.onmidimessage = onMIDIMessage;
+        } else if (inputPort.state === 'disconnected') {
+          inputPort.onmidimessage = null;
         }
       };
     } catch (err) {
@@ -308,7 +312,6 @@ const shiftOctave = (direction: number) => {
 
 const whiteKeys = computed(() => {
   const keys = [];
-  const labels = ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si'];
   const offsets = [0, 2, 4, 5, 7, 9, 11];
 
   // Oitava 1
@@ -334,7 +337,6 @@ const whiteKeys = computed(() => {
 
 const blackKeys = computed(() => {
   const keys = [];
-  const labels = ['Dó#', 'Ré#', 'Fá#', 'Sol#', 'Lá#'];
   const offsets = [1, 3, 6, 8, 10];
   const whiteIndexes = [1, 2, 4, 5, 6];
 

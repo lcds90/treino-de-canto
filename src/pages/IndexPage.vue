@@ -38,7 +38,6 @@
             </div>
           </div>
 
-          <TodayWorkoutSummary />
         </div>
       </transition>
       <div class="row justify-center items-center">
@@ -70,6 +69,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 import { useRouter } from 'vue-router';
 import gsap from 'gsap';
 import { useQuasar } from 'quasar';
@@ -95,8 +95,8 @@ const { bestDay, currentStreak, weeklyChartData } = storeToRefs(metricsStore);
 const { appDescription } = storeToRefs(settingsStore);
 
 const heroRef = ref<HTMLElement | null>(null);
-const btnRef = ref<any | null>(null);
-const historyRef = ref<any | null>(null);
+const btnRef = ref<ComponentPublicInstance | null>(null);
+const historyRef = ref<ComponentPublicInstance | null>(null);
 
 onMounted(() => {
   setTimeout(() => {

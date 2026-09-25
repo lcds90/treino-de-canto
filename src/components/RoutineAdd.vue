@@ -17,7 +17,7 @@ import { ref, onMounted } from 'vue';
 import gsap from 'gsap';
 
 const emit = defineEmits(['click']);
-const addCardRef = ref<any | null>(null);
+const addCardRef = ref<{ $el: HTMLElement } | null>(null);
 
 onMounted(() => {
   if (!addCardRef.value) return;

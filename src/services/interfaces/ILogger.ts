@@ -5,7 +5,7 @@ export interface ILogger {
   track<T>(
     operationName: string,
     pathOrUrl: string,
-    payload: any,
+    payload: unknown,
     operation: () => Promise<T>,
   ): Promise<T>;
 }

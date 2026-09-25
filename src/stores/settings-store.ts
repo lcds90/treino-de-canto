@@ -38,7 +38,8 @@ export const useSettingsStore = defineStore('settings', () => {
   const appDescription = computed(() => {
     const i18n = getI18n();
     if (i18n) {
-      const list = i18n.global.tm('appDescription') as string[];
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+      const list = i18n.global.tm('appDescription') as unknown[];
       if (Array.isArray(list) && list.length > 0) {
         return list[randomDescIndex.value % list.length];
       }
@@ -49,7 +50,8 @@ export const useSettingsStore = defineStore('settings', () => {
   const workoutTitle = computed(() => {
     const i18n = getI18n();
     if (i18n) {
-      const list = i18n.global.tm('workoutTitle') as string[];
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+      const list = i18n.global.tm('workoutTitle') as unknown[];
       if (Array.isArray(list) && list.length > 0) {
         return list[randomTitleIndex.value % list.length];
       }
@@ -64,7 +66,7 @@ export const useSettingsStore = defineStore('settings', () => {
     // Atualiza o título do documento de forma traduzida estática
     const i18n = getI18n();
     if (i18n) {
-      document.title = i18n.global.t('title') ?? 'Rotina de Canto';
+      document.title = String((i18n.global as unknown as { t: (key: string) => string }).t('title') ?? 'Rotina de Canto');
     } else {
       document.title = 'Rotina de Canto';
     }
@@ -76,11 +78,11 @@ export const useSettingsStore = defineStore('settings', () => {
     setLocale(language.value);
   };
 
-  const loadDataIntoState = (data: any) => {
-    isDark.value = data.isDark ?? false;
-    language.value = data.language ?? localStorage.getItem('app-locale') ?? 'pt-BR';
-    themeColors.value = { ...DEFAULT_COLORS, ...data.themeColors };
-    vocalRange.value = data.vocalRange ?? 'tenor';
+  const loadDataIntoState = (data: Record<string, unknown>) => {
+    isDark.value = (data.isDark as boolean) ?? false;
+    language.value = (data.language as string) ?? localStorage.getItem('app-locale') ?? 'pt-BR';
+    themeColors.value = { ...DEFAULT_COLORS, ...(data.themeColors as Record<string, string>) };
+    vocalRange.value = (data.vocalRange as string) ?? 'tenor';
   };
 
   // --- ACTIONS ---
@@ -132,13 +134,15 @@ export const useSettingsStore = defineStore('settings', () => {
     if (authStore.isAuthenticated) {
       clearTimeout(firebaseSaveTimeout);
 
-      firebaseSaveTimeout = setTimeout(async () => {
-        try {
-          await settingsService.saveSettings(dataToSave);
-          console.log('⚙️ Configurações sincronizadas com a nuvem!');
-        } catch (error) {
-          console.error('Erro ao salvar configurações na nuvem:', error);
-        }
+      firebaseSaveTimeout = setTimeout(() => {
+        void (async () => {
+          try {
+            await settingsService.saveSettings(dataToSave);
+            console.log('⚙️ Configurações sincronizadas com a nuvem!');
+          } catch (error) {
+            console.error('Erro ao salvar configurações na nuvem:', error);
+          }
+        })();
       }, 1000);
     }
   };

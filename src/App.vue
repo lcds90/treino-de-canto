@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
+import { watch } from 'vue';
 import { useWorkoutStore } from 'src/stores/workout-store';
 import { useSettingsStore } from './stores/settings-store';
 import { useAuthStore } from './stores/auth-store';

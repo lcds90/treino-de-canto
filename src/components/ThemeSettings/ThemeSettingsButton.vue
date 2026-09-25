@@ -19,11 +19,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 import gsap from 'gsap';
 import ThemeSettings from './ThemeSettings.vue'; // Importa o formulário de dentro da mesma pasta
 
 const isOpen = ref(false);
-const settingsBtnRef = ref<any | null>(null);
+const settingsBtnRef = ref<ComponentPublicInstance | null>(null);
 
 onMounted(() => {
   // A animação da engrenagem fica isolada aqui!

@@ -19,11 +19,11 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import VueApexCharts, { VueApexChartsComponentProps } from 'vue3-apexcharts';
+import VueApexCharts from 'vue3-apexcharts';
 import { useQuasar } from 'quasar'; // <-- Importe o Quasar aqui
 
 const $q = useQuasar(); // <-- Inicialize
-const chart = ref<any>(null);
+const chart = ref<InstanceType<typeof VueApexCharts> | null>(null);
 const props = defineProps<{
   chartData: {
     labels: string[];
@@ -108,7 +108,7 @@ watch(
   () => $q.dark.isActive,
   () => {
     if (hasValidData.value && chart.value) {
-      chart.value.refresh();
+      void chart.value.refresh();
     }
   },
 );

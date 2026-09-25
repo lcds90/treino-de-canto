@@ -9,7 +9,7 @@ export const useCompositionStore = defineStore('composition', () => {
   const isLoading = ref(false);
   const isSaving = ref(false);
 
-  let autosaveTimeout: any = null;
+  let autosaveTimeout: ReturnType<typeof setTimeout> | null = null;
   let preventAutosave = false;
 
   const fetchCompositions = async () => {

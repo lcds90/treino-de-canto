@@ -2,7 +2,7 @@ import { boot } from 'quasar/wrappers';
 import { createI18n } from 'vue-i18n';
 import messages from 'src/i18n';
 
-let i18nInstance: any;
+let i18nInstance: ReturnType<typeof createI18n> | undefined;
 
 export type MessageLanguages = keyof typeof messages;
 export type MessageSchema = (typeof messages)['pt-BR'];
@@ -15,10 +15,11 @@ export function getI18n() {
 // Helper funcional para atualizar o idioma com reatividade imediata em runtime
 export function setLocale(lang: string) {
   if (i18nInstance) {
-    if (typeof i18nInstance.global.locale === 'object' && 'value' in i18nInstance.global.locale) {
-      i18nInstance.global.locale.value = lang;
-    } else {
-      i18nInstance.global.locale = lang;
+    const locale = i18nInstance.global.locale;
+    if (locale && typeof locale === 'object' && 'value' in locale) {
+      locale.value = lang;
+    } else if (locale !== null) {
+      (i18nInstance.global as unknown as { locale: string }).locale = lang;
     }
   }
 }

@@ -34,7 +34,7 @@ export default defineRouter(({ store }) => {
     history: createHistory(process.env.VUE_ROUTER_BASE),
   });
 
-  Router.beforeEach(async (to, from, next) => {
+  Router.beforeEach(async (to) => {
     const authStore = useAuthStore(store);
 
     // Wait until firebase auth state listener has resolved
@@ -44,11 +44,9 @@ export default defineRouter(({ store }) => {
     const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
 
     if (requiresAuth && !isAuthenticated) {
-      next({ name: 'login' });
+      return { name: 'login' };
     } else if ((to.name === 'login' || to.name === 'register') && isAuthenticated) {
-      next({ name: 'index' });
-    } else {
-      next();
+      return { name: 'index' };
     }
   });
 

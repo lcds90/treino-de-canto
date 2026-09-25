@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick, computed } from 'vue';
+import { ref, watch, computed, type ComponentPublicInstance } from 'vue';
 import draggable from 'vuedraggable'; // Biblioteca de arrastar e soltar
 import gsap from 'gsap';
 import RoutineCard from 'src/components/RoutineCard.vue';
@@ -129,7 +129,7 @@ const openDeleteModal = (task: RoutineTask) => {
     cancel: true,
     persistent: true,
   }).onOk(() => {
-    routineStore.removeTask(task.id);
+    void routineStore.removeTask(task.id);
   });
 };
 
@@ -140,7 +140,9 @@ const openDuplicateModal = (task: RoutineTask) => {
     cancel: true,
     persistent: true,
   }).onOk(() => {
-    const { id, createdAt, updatedAt, order, ...taskData } = task; // Retiramos o order também para ir pro final da lista
+    // Cria cópia sem id, createdAt, updatedAt e order (irá para o final da lista)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const taskData = (({ id: _i, createdAt: _c, updatedAt: _u, order: _o, ...rest }) => rest)(task);
     void routineStore.addTask({
       ...taskData,
       title: `${task.title} (Cópia)`,
@@ -150,9 +152,9 @@ const openDuplicateModal = (task: RoutineTask) => {
 
 // --- ANIMAÇÕES (GSAP) ---
 
-const setCardRef = (componentInstance: any, index: number) => {
+const setCardRef = (componentInstance: Element | ComponentPublicInstance | null, index: number) => {
   if (componentInstance) {
-    cardsRefs.value[index] = componentInstance.$el || componentInstance;
+    cardsRefs.value[index] = ('$el' in componentInstance ? componentInstance.$el : componentInstance) as HTMLElement;
   }
 };
 

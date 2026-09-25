@@ -170,13 +170,14 @@ async function handleRegister() {
       position: 'top-right',
     });
     void router.push({ name: 'index' });
-  } catch (error: any) {
+  } catch (error) {
+    const firebaseError = error as { code?: string };
     let errorMessage = 'Erro ao criar conta. Tente novamente.';
-    if (error.code === 'auth/email-already-in-use') {
+    if (firebaseError.code === 'auth/email-already-in-use') {
       errorMessage = 'Este e-mail já está cadastrado.';
-    } else if (error.code === 'auth/invalid-email') {
+    } else if (firebaseError.code === 'auth/invalid-email') {
       errorMessage = 'Formato de e-mail inválido.';
-    } else if (error.code === 'auth/weak-password') {
+    } else if (firebaseError.code === 'auth/weak-password') {
       errorMessage = 'A senha digitada é considerada fraca pela segurança.';
     }
     $q.notify({

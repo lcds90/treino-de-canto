@@ -92,15 +92,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
+import { useQuasar, type QTableColumn } from 'quasar';
 import { useWorkoutStore } from 'src/stores/workout-store';
-import type { WorkoutMetrics } from 'src/components/models';
+import type { WorkoutMetrics, WorkoutSession } from 'src/components/models';
 
 const router = useRouter();
 const $q = useQuasar();
 const workoutStore = useWorkoutStore();
 
-const columns: any[] = [
+const columns: QTableColumn[] = [
   {
     name: 'date',
     required: true,
@@ -111,7 +111,7 @@ const columns: any[] = [
   },
   { name: 'metrics', label: 'Exercícios', align: 'left', field: 'metrics' },
   { name: 'performance', label: 'Performance', align: 'left', field: 'metrics' },
-  { name: 'actions', label: '', align: 'right' },
+  { name: 'actions', label: '', align: 'right', field: '' },
 ];
 
 const sortedSessions = computed(() => {
@@ -120,14 +120,14 @@ const sortedSessions = computed(() => {
   });
 });
 
-const onRowClick = (evt: Event, row: any) => {
+const onRowClick = (evt: Event, row: WorkoutSession) => {
   if (row.id) {
-    router.push(`/treino/${row.id}`);
+    void router.push(`/treino/${row.id}`);
   }
 };
 
 // --- FUNÇÃO DE DELETAR ---
-const confirmDelete = (session: any) => {
+const confirmDelete = (session: WorkoutSession) => {
   $q.dialog({
     title: 'Excluir Histórico',
     message: `Tem certeza que deseja apagar o registro do treino de <strong>${formatDate(session.date)}</strong>? <br>Essa ação não pode ser desfeita.`,
@@ -136,7 +136,7 @@ const confirmDelete = (session: any) => {
     persistent: true,
   }).onOk(() => {
     if (session.id) {
-      workoutStore.removeSessionAction(session.id);
+      void workoutStore.removeSessionAction(session.id);
     }
   });
 };

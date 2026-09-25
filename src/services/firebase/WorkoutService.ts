@@ -42,7 +42,7 @@ export class FirebaseWorkoutService implements IWorkoutService {
 
   async create(workoutData: WorkoutSession): Promise<WorkoutSession> {
     return this.logger.track('CREATE_WORKOUT', 'workout_sessions', workoutData, async () => {
-      const dataToSave = { ...workoutData } as any;
+      const dataToSave: Record<string, unknown> = { ...workoutData };
       delete dataToSave.id;
 
       // Garante a data exata da conclusão do treino

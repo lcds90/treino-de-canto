@@ -53,7 +53,7 @@ export class FirebaseRoutineService implements IRoutineService {
 
   async create(task: Omit<RoutineTask, 'id'>): Promise<RoutineTask> {
     return this.logger.track('CREATE_ROUTINE', 'routines', task, async () => {
-      const dataToSave = { ...task } as any;
+      const dataToSave: Record<string, unknown> = { ...task };
       delete dataToSave.id;
 
       // Injeta as datas de criação e atualização automaticamente
@@ -69,7 +69,7 @@ export class FirebaseRoutineService implements IRoutineService {
   async update(task: RoutineTask): Promise<void> {
     return this.logger.track('UPDATE_ROUTINE', `routines/${task.id}`, task, async () => {
       const docRef = this.getRoutineDoc(task.id);
-      const dataToUpdate = { ...task } as any;
+      const dataToUpdate: Record<string, unknown> = { ...task };
       delete dataToUpdate.id;
 
       // Atualiza a data de modificação
@@ -88,7 +88,7 @@ export class FirebaseRoutineService implements IRoutineService {
 
   async saveWorkoutSession(workoutData: WorkoutSession): Promise<WorkoutSession> {
     return this.logger.track('SAVE_WORKOUT_SESSION', 'workout_sessions', workoutData, async () => {
-      const dataToSave = { ...workoutData } as any;
+      const dataToSave: Record<string, unknown> = { ...workoutData };
       delete dataToSave.id;
 
       const now = new Date().toISOString();

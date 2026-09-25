@@ -516,8 +516,7 @@ const localDone = computed({
     if (storeTask) {
       storeTask.done = val;
     } else {
-      const taskObj = props.task as any;
-      taskObj.done = val;
+      (props.task as unknown as { done: boolean }).done = val;
     }
   },
 });
@@ -764,12 +763,12 @@ const beforeChecklistToggle = (newValue: boolean): Promise<boolean> | boolean =>
 };
 
 // --- REFERÊNCIAS DOS BOTÕES ---
-const copyBtnRef = ref<any | null>(null);
-const editBtnRef = ref<any | null>(null);
-const deleteBtnRef = ref<any | null>(null);
+const copyBtnRef = ref<{ $el: HTMLElement } | null>(null);
+const editBtnRef = ref<{ $el: HTMLElement } | null>(null);
+const deleteBtnRef = ref<{ $el: HTMLElement } | null>(null);
 
 // --- FUNÇÃO DE ANIMAÇÃO GENÉRICA (Glitter + Shake) ---
-const animateAction = (btnRef: any, glitterColor: string, onCompleteCallback: () => void) => {
+const animateAction = (btnRef: { $el: HTMLElement } | null, glitterColor: string, onCompleteCallback: () => void) => {
   if (!btnRef || !btnRef.$el) {
     onCompleteCallback();
     return;

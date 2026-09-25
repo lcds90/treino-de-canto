@@ -50,7 +50,7 @@ export const useRoutineStore = defineStore('routine', () => {
       if (activeFilters.value.sortBy === 'oldest')
         return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
       if (activeFilters.value.sortBy === 'alphabetical') return a.title.localeCompare(b.title);
-      return ((a as any).order || 0) - ((b as any).order || 0);
+      return (a.order || 0) - (b.order || 0);
     });
 
     return result;

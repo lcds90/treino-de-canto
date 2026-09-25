@@ -5,7 +5,7 @@ export class ConsoleLogger implements ILogger {
   async track<T>(
     operationName: string,
     pathOrUrl: string,
-    payload: any,
+    payload: unknown,
     task: () => Promise<T>,
   ): Promise<T> {
     // 1. Marca o início

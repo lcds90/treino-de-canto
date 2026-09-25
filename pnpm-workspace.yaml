@@ -1,6 +1,9 @@
 # https://pnpm.io/settings
 shamefullyHoist: true
 
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - esbuild
+allowBuilds:
+  '@firebase/util': true
+  '@parcel/watcher': true
+  cypress: true
+  esbuild: true
+  protobufjs: true

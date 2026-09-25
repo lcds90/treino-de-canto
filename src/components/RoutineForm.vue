@@ -138,7 +138,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue';
 import gsap from 'gsap';
-import type { RoutineTask, ChecklistItem } from 'src/components/models';
+import type { RoutineTask } from 'src/components/models';
 import { useRoutineStore } from 'src/stores/routine-store';
 
 const props = defineProps({
@@ -190,18 +190,18 @@ watch(
 
 // --- MÉTODOS ---
 const handleSave = async (preventClose?: boolean) => {
-  const isValid = await formRef.value.validate();
+  const isValid = await formRef.value?.validate();
   if (!isValid) return;
 
   isSaving.value = true;
   try {
     if (isEditMode.value && props.taskToEdit) {
       // Chama a ação de UPDATE na store
-      await routineStore.updateTask({ ...formData, id: props.taskToEdit.id } as RoutineTask);
+      await routineStore.updateTask({ ...formData, id: props.taskToEdit.id });
     } else {
       await routineStore.addTask({
         ...formData,
-      } as Omit<RoutineTask, 'id'>);
+      });
     }
     if (preventClose) {
       resetForm();
@@ -209,16 +209,21 @@ const handleSave = async (preventClose?: boolean) => {
     }
 
     // Animação de sucesso (mesma de antes)
-    gsap.to(dialogCardRef.value.$el, {
-      scale: 0.5,
-      opacity: 0,
-      duration: 0.4,
-      ease: 'back.in(1.7)',
-      onComplete: () => {
-        isOpen.value = false;
-        emit('saved');
-      },
-    });
+    if (dialogCardRef.value) {
+      gsap.to(dialogCardRef.value.$el, {
+        scale: 0.5,
+        opacity: 0,
+        duration: 0.4,
+        ease: 'back.in(1.7)',
+        onComplete: () => {
+          isOpen.value = false;
+          emit('saved');
+        },
+      });
+    } else {
+      isOpen.value = false;
+      emit('saved');
+    }
   } catch (e) {
     console.error(e);
   } finally {
@@ -226,9 +231,16 @@ const handleSave = async (preventClose?: boolean) => {
   }
 };
 
-const dialogCardRef = ref<any | null>(null);
-const saveBtnRef = ref<any | null>(null);
-const formRef = ref<any | null>(null);
+interface QFormInstance extends Record<string, unknown> {
+  validate: () => Promise<boolean>;
+}
+interface QCardInstance extends Record<string, unknown> {
+  $el: HTMLElement;
+}
+
+const dialogCardRef = ref<QCardInstance | null>(null);
+const saveBtnRef = ref<QCardInstance | null>(null);
+const formRef = ref<QFormInstance | null>(null);
 const isSaving = ref(false);
 
 const platformOptions = [

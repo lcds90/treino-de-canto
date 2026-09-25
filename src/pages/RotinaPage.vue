@@ -66,9 +66,10 @@ import { useRoute, useRouter } from 'vue-router'; // Importamos o Roteador
 import { useRoutineStore } from 'src/stores/routine-store';
 import { useWorkoutStore } from 'src/stores/workout-store';
 import { useQuasar } from 'quasar';
-import type { RoutineTask } from 'src/components/models';
+import type { RoutineTask, WorkoutSession } from 'src/components/models';
 
-import RoutineHeader from 'src/components/RoutineHeader.vue';
+
+
 import RoutineList from 'src/components/RoutineList.vue';
 import RoutineActions from 'src/components/RoutineActions.vue';
 import RoutineFilters from 'src/components/RoutineFilters.vue';
@@ -111,7 +112,7 @@ const onFetchData = async () => {
       snapshotTasks.value = session.tasksSnapshot;
     } else {
       $q.notify({ type: 'negative', message: 'Treino não encontrado.' });
-      router.push('/');
+      void router.push('/');
     }
     return;
   }
@@ -133,9 +134,9 @@ const goBack = () => {
   router.back();
 };
 
-const handleFinish = async (workoutData: any) => {
-  await saveWorkoutSessionAction(workoutData);
-  router.push('/');
+const handleFinish = async (workoutData: Omit<WorkoutSession, 'id' | 'date'>) => {
+  await saveWorkoutSessionAction({ ...workoutData, date: new Date().toISOString() });
+  void router.push('/');
 };
 </script>
 

@@ -104,7 +104,7 @@ export class FirebaseCompositionService implements ICompositionService {
 
   async create(composition: Omit<Composition, 'id'>): Promise<Composition> {
     return this.logger.track('CREATE_COMPOSITION', 'compositions', composition, async () => {
-      const dataToSave = { ...composition } as any;
+      const dataToSave: Record<string, unknown> = { ...composition };
       delete dataToSave.id;
 
       const now = new Date().toISOString();
@@ -125,7 +125,7 @@ export class FirebaseCompositionService implements ICompositionService {
       composition,
       async () => {
         const docRef = await this.getCompositionDoc(composition.id!);
-        const dataToUpdate = { ...composition } as any;
+        const dataToUpdate: Record<string, unknown> = { ...composition };
         delete dataToUpdate.id;
 
         dataToUpdate.updatedAt = new Date().toISOString();

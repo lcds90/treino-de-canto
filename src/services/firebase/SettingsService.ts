@@ -13,7 +13,7 @@ export class FirebaseSettingsService implements ISettingsService {
     return doc(db, 'users', user.uid);
   }
 
-  async getSettings(): Promise<any | null> {
+  async getSettings(): Promise<Record<string, unknown> | null> {
     return this.logger.track('GET_SETTINGS', 'users/settings', null, async () => {
       const snap = await getDoc(this.getSettingsDoc());
       if (snap.exists()) {
@@ -23,7 +23,7 @@ export class FirebaseSettingsService implements ISettingsService {
     });
   }
 
-  async saveSettings(settings: any): Promise<void> {
+  async saveSettings(settings: Record<string, unknown>): Promise<void> {
     return this.logger.track('SAVE_SETTINGS', 'users/settings', settings, async () => {
       // O merge: true garante que se houver outros campos lá, eles não serão apagados
       await setDoc(this.getSettingsDoc(), settings, { merge: true });

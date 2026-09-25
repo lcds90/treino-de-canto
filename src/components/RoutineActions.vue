@@ -71,9 +71,9 @@ const { isWorkoutActive, formattedTime, elapsedSeconds, startTime } = storeToRef
 
 const todayWorkoutId = ref<string | null>(null);
 
-const backBtnRef = ref<any | null>(null);
-const fabRef = ref<any | null>(null);
-const historyBtnRef = ref<any | null>(null);
+const backBtnRef = ref<{ $el: HTMLElement } | null>(null);
+const fabRef = ref<{ $el: HTMLElement } | null>(null);
+const historyBtnRef = ref<{ $el: HTMLElement } | null>(null);
 
 onMounted(() => {
   if (!backBtnRef.value || !fabRef.value) return;

@@ -53,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue';
 import { ref, computed, watch, onMounted } from 'vue';
 import { gsap } from 'gsap';
 
@@ -87,8 +88,8 @@ const isCheckedInternal = computed({
   },
 });
 
-const setParticleRef = (el: any, index: number) => {
-  if (el) particlesRefs.value[index] = el;
+const setParticleRef = (el: Element | ComponentPublicInstance | null, index: number) => {
+  if (el) particlesRefs.value[index] = el as unknown as SVGElement;
 };
 
 const toggleChecked = async () => {
@@ -178,7 +179,7 @@ const resetCheckAnimation = () => {
 };
 onMounted(() => {
   // 1. Esconde as partículas de fogos
-  particlesRefs.value.forEach((p) => gsap.set(p, { x: 0, y: 0, scale: 1, opacity: 0 }));
+  particlesRefs.value.forEach((p) => { gsap.set(p, { x: 0, y: 0, scale: 1, opacity: 0 }); });
 
   // 2. Verifica se JÁ ESTÁ marcado ao carregar a página
   if (checkRef.value) {
