@@ -127,6 +127,7 @@ const handleBackClick = () => {
     }).onOk(() => {
       routineStore.resetAllChecklists();
       workoutStore.resetTimer(); // Zera o timer global
+      $q.fullscreen.exit().catch(() => {});
       void router.push('/');
     });
     return;
@@ -139,6 +140,7 @@ const handleMainActionClick = () => {
   if (!isWorkoutActive.value) {
     routineStore.resetAllChecklists();
     workoutStore.startTimer(); // Inicia o timer na Store
+    $q.fullscreen.request().catch(err => console.log('Fullscreen request failed:', err));
 
     if (fabRef.value) {
       gsap.from(fabRef.value.$el, {
@@ -214,6 +216,7 @@ const openFinishDialog = (btnEl: HTMLElement) => {
 
           routineStore.resetAllChecklists();
           workoutStore.resetTimer(); // Zera o timer pós-salvamento
+          $q.fullscreen.exit().catch(() => {});
         },
       });
     })

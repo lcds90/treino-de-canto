@@ -20,12 +20,21 @@ export const DEFAULT_COLORS: Record<string, string> = {
 
 export const useSettingsStore = defineStore('settings', () => {
   // --- STATE ---
-  const isDark = ref(false);
+  const localRaw = localStorage.getItem('app_settings');
+  const initialLocalSettings = localRaw ? JSON.parse(localRaw) : null;
+
+  const isDark = ref(initialLocalSettings?.isDark ?? false);
   // Inicialização robusta de idioma que atende também usuários anônimos na tela de login
-  const language = ref(localStorage.getItem('app-locale') ?? 'pt-BR');
-  const themeColors = ref<Record<string, string>>({ ...DEFAULT_COLORS });
-  const vocalRange = ref('tenor');
+  const language = ref(initialLocalSettings?.language ?? localStorage.getItem('app-locale') ?? 'pt-BR');
+  const themeColors = ref<Record<string, string>>({ ...DEFAULT_COLORS, ...(initialLocalSettings?.themeColors || {}) });
+  const vocalRange = ref(initialLocalSettings?.vocalRange ?? 'tenor');
   const isLoading = ref(false);
+
+  // Apply Quasar Dark and colors immediately if possible
+  Dark.set(isDark.value);
+  for (const [name, hex] of Object.entries(themeColors.value)) {
+    setCssVar(name, hex);
+  }
 
   // Índices fixados por sessão para o sorteio reativo de textos traduzidos do i18n
   const randomDescIndex = ref(Math.floor(Math.random() * 100));

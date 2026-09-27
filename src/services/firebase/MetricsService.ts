@@ -18,16 +18,8 @@ export class MetricsService {
     );
 
     let streak = 0;
-    const todayStr = getLocalDateString(new Date());
-
     const mostRecent = uniqueDates[0] as string;
-
     const msPerDay = 1000 * 60 * 60 * 24;
-    const daysSinceLastWorkout = Math.floor(
-      (new Date(todayStr).getTime() - new Date(mostRecent).getTime()) / msPerDay,
-    );
-
-    if (daysSinceLastWorkout > 1) return 0;
 
     const currentDate = new Date(mostRecent);
     for (let i = 0; i < uniqueDates.length; i++) {

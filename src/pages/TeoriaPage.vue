@@ -1,106 +1,78 @@
 <template>
-  <q-page class="flex justify-center bg-grey-1 text-grey-9 q-py-xl" :class="{ 'bg-grey-10 text-white': $q.dark.isActive }">
-    <div class="row max-width-container q-col-gutter-lg q-px-md">
+  <q-page class="flex flex-center hex-bg" :class="{ 'dark-theme-override': true }">
+    <div class="column max-width-container full-width q-pa-md q-gutter-y-lg">
       
-      <!-- Sidebar de Navegação -->
-      <div class="col-12 col-md-3">
-        <q-card class="sticky-sidebar border-radius-16 shadow-3 glass-card" :dark="$q.dark.isActive">
-          <q-card-section>
-            <div class="text-h6 text-weight-bold text-primary flex items-center q-mb-md">
-              <q-icon name="menu_book" class="q-mr-xs" />
-              Tópicos de Teoria
+      <!-- INTRODUÇÃO (Top Card) -->
+      <q-card class="border-radius-16 bg-dark-glass shadow-10 text-white q-pa-md relative-position">
+        <div class="absolute-left flex flex-center q-pa-sm opacity-30">
+          <q-icon name="graphic_eq" size="xl" />
+        </div>
+        <q-card-section class="q-pl-xl">
+          <div class="text-h3 text-weight-bold text-blue-3">Teoria Musical: O Silêncio 𝄾</div>
+          <div class="text-subtitle1 text-grey-4 q-mb-md">Por que a ausência de som é o alicerce do canto</div>
+          
+          <div class="bg-cream text-dark q-pa-md border-radius-8 text-body1 q-mb-md shadow-2 font-weight-medium">
+            Na música, <strong>o silêncio não é a ausência de arte, mas sim uma de suas partes mais cruciais</strong>. Um compasso sem pausas seria como um texto sem pontos, vírgulas ou parágrafos: uma massa ininterrupta de som, impossível de compreender ou saborear. As figuras de silêncio delimitam o ritmo, criam tensão dramática e definem a pulsação.
+          </div>
+
+          <div class="row q-col-gutter-md">
+            <div class="col-12 col-sm-6">
+              <q-btn outline color="blue-4" class="full-width border-radius-8 justify-start q-pa-sm" no-caps>
+                <q-icon name="air" class="q-mr-sm" /> Respiração Diafragmática
+              </q-btn>
             </div>
-            <q-separator class="q-mb-md" />
-            <q-list class="text-subtitle2 text-weight-medium">
-              <q-item
-                v-for="sec in sections"
-                :key="sec.id"
-                clickable
-                v-ripple
-                :active="activeSection === sec.id"
-                active-class="text-weight-bolder text-primary bg-primary-light"
-                class="border-radius-8 q-mb-xs"
-                @click="scrollToSection(sec.id)"
-              >
-                <q-item-section avatar style="min-width: auto; padding-right: 12px">
-                  <q-icon :name="sec.icon" :color="activeSection === sec.id ? 'primary' : 'grey-7'" size="sm" />
-                </q-item-section>
-                <q-item-section>{{ sec.title }}</q-item-section>
-              </q-item>
-            </q-list>
-          </q-card-section>
+            <div class="col-12 col-sm-6">
+              <q-btn outline color="teal-4" class="full-width border-radius-8 justify-start q-pa-sm" no-caps>
+                <q-icon name="bolt" class="q-mr-sm text-orange" /> Tensão e Expressão
+              </q-btn>
+            </div>
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <!-- HORIZONTAL TABS (Row of Buttons) -->
+      <div class="row justify-center q-gutter-sm q-py-md">
+        <q-card
+          v-for="sec in sections"
+          :key="sec.id"
+          class="cursor-pointer tab-card flex flex-center column q-pa-sm transition-all"
+          :class="activeSection === sec.id ? 'bg-cream text-dark shadow-up-3 scale-105' : 'bg-dark-glass text-grey-4'"
+          @click="activeSection = sec.id"
+        >
+          <q-icon :name="sec.icon" size="md" class="q-mb-xs" :color="activeSection === sec.id ? 'primary' : ''" />
+          <div class="text-caption text-center text-weight-bold line-height-tight" style="max-width: 80px;">{{ sec.title }}</div>
         </q-card>
       </div>
 
-      <!-- Conteúdo Detalhado -->
-      <div class="col-12 col-md-9 q-gutter-y-lg">
-        
-        <!-- INTRODUÇÃO -->
-        <section id="introducao" class="scroll-target">
-          <q-card class="border-radius-16 shadow-2 text-left" :dark="$q.dark.isActive">
-            <div class="card-gradient-header q-pa-lg text-white">
-              <div class="text-h4 text-weight-bold">O Silêncio na Música 𝄾</div>
-              <div class="text-subtitle1 opacity-80">Por que a ausência de som é o alicerce do canto</div>
-            </div>
-            <q-card-section class="q-pa-lg text-body1 line-height-18">
-              <p>
-                Na música, <strong>o silêncio não é a ausência de arte, mas sim uma de suas partes mais cruciais</strong>. Um compasso sem pausas seria como um texto sem pontos, vírgulas ou parágrafos: uma massa ininterrupta de som, impossível de compreender ou saborear. As figuras de silêncio (chamadas tecnicamente de <strong>pausas</strong>) delimitam o ritmo, criam tensão dramática e definem a pulsação.
-              </p>
-              <div class="row q-col-gutter-md q-my-md">
-                <div class="col-12 col-sm-6">
-                  <q-card flat bordered class="bg-primary-light-alpha border-radius-12 q-pa-md">
-                    <div class="text-subtitle1 text-weight-bold text-primary q-mb-xs">🌬️ Respiração Diafragmática</div>
-                    <p class="text-caption text-grey-8" :class="{ 'text-grey-3': $q.dark.isActive }">
-                      Para nós, cantores, a pausa é o momento sagrado da inspiração. É nesse breve intervalo que relaxamos o diafragma e realizamos a reposição de ar sem pressa, preparando as pregas vocais para a próxima frase musical.
-                    </p>
-                  </q-card>
-                </div>
-                <div class="col-12 col-sm-6">
-                  <q-card flat bordered class="bg-secondary-light-alpha border-radius-12 q-pa-md">
-                    <div class="text-subtitle1 text-weight-bold text-secondary q-mb-xs">⚡ Tensão e Expressão</div>
-                    <p class="text-caption text-grey-8" :class="{ 'text-grey-3': $q.dark.isActive }">
-                      Um corte de som súbito logo antes de um refrão marcante cria uma expectativa gigantesca no ouvinte. O silêncio serve para destacar a nota que vem a seguir, conferindo peso e emoção à interpretação.
-                    </p>
-                  </q-card>
-                </div>
-              </div>
-              <p>
-                Cada nota musical tem um equivalente gráfico exato que dita por quanto tempo devemos calar a voz. A seguir, vamos explorar essas figuras de silêncio e ouvir como elas funcionam na prática.
-              </p>
-            </q-card-section>
-          </q-card>
-        </section>
-
-        <!-- FIGURAS DE SILÊNCIO -->
-        <section
-          v-for="item in restItems"
-          :key="item.id"
-          :id="item.id"
-          class="scroll-target"
-        >
-          <q-card class="border-radius-16 shadow-2 text-left" :dark="$q.dark.isActive">
+      <!-- ACTIVE CONTENT SECTION -->
+      <div class="active-content-wrapper">
+        <!-- Render only the active rest item if it's a pause -->
+        <template v-for="item in restItems" :key="item.id">
+          <q-card v-if="activeSection === item.id" class="border-radius-16 bg-dark-glass shadow-10 text-white">
             <q-card-section class="q-pa-lg">
               <div class="row items-center justify-between no-wrap q-col-gutter-sm q-mb-md">
                 <div class="row items-center no-wrap col-grow">
-                  <div class="rest-symbol-display text-primary bg-primary-light border-radius-12 q-mr-md text-weight-bold">
+                  <div class="rest-symbol-display text-blue-3 bg-blue-10 border-radius-12 q-mr-md text-weight-bold shadow-4">
                     {{ item.symbol }}
                   </div>
                   <div>
-                    <h2 class="text-h5 text-weight-bold q-my-none text-primary">{{ item.title }}</h2>
-                    <div class="text-caption text-grey-7">Duração Equivalente: {{ item.durationText }}</div>
+                    <h2 class="text-h4 text-weight-bold q-my-none text-blue-3">{{ item.title }}</h2>
+                    <div class="text-subtitle2 text-grey-5">Duração Equivalente: {{ item.durationText }}</div>
                   </div>
                 </div>
-                <div class="col-auto">
+                <div class="col-auto row items-center q-gutter-md">
+                  <!-- Fake knob -->
+                  <div class="fake-knob shadow-6 flex flex-center">
+                    <div class="knob-indicator"></div>
+                  </div>
                   <q-btn
                     round
-                    color="primary"
+                    color="blue-5"
                     :icon="playingId === item.id ? 'stop' : 'play_arrow'"
-                    size="md"
-                    class="shadow-2"
+                    size="lg"
+                    class="shadow-6"
                     @click="playAudioExample(item)"
-                  >
-                    <q-tooltip>{{ playingId === item.id ? 'Parar Demonstração' : 'Ouvir Pausa no Ritmo' }}</q-tooltip>
-                  </q-btn>
+                  />
                 </div>
               </div>
 
@@ -117,120 +89,64 @@
                   }"
                 >
                   <q-icon :name="item.examplePattern[beatIdx - 1]?.isRest ? 'volume_off' : 'music_note'" size="xs" />
-                  <div class="text-caption">{{ beatIdx }}</div>
                 </div>
               </div>
 
-              <div class="text-body1 text-grey-8" :class="{ 'text-grey-3': $q.dark.isActive }">
-                <p v-html="item.description"></p>
-              </div>
-
-              <q-separator class="q-my-md" />
-
-              <div class="bg-grey-2 border-radius-12 q-pa-sm" :class="{ 'bg-grey-9': $q.dark.isActive }">
-                <div class="text-caption text-weight-bold text-grey-7 q-mb-xs">Representação na Pauta:</div>
-                <div class="flex flex-center">
-                  <svg viewBox="0 0 300 80" style="max-width: 250px; height: 80px; color: currentColor;">
-                    <!-- Linhas da partitura -->
-                    <line x1="10" y1="20" x2="290" y2="20" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                    <line x1="10" y1="30" x2="290" y2="30" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                    <line x1="10" y1="40" x2="290" y2="40" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                    <line x1="10" y1="50" x2="290" y2="50" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                    <line x1="10" y1="60" x2="290" y2="60" stroke="currentColor" stroke-width="1" opacity="0.4" />
-
-                    <!-- Clave de sol simplificada -->
-                    <text x="12" y="58" font-size="34" font-family="serif" fill="currentColor" opacity="0.8">𝄞</text>
-
-                    <!-- Desenho da Pausa Específica -->
-                    <!-- Semibreve (retângulo sob a 4ª linha, y=30) -->
+              <!-- Pauta -->
+              <div class="bg-dark border-radius-12 q-pa-md shadow-inner q-mb-md">
+                <div class="flex flex-center position-relative">
+                  <div class="glowing-staff-line"></div>
+                  <svg viewBox="0 0 300 80" style="max-width: 100%; height: 80px; color: #4fc3f7; filter: drop-shadow(0 0 4px rgba(79, 195, 247, 0.5));">
+                    <line x1="10" y1="20" x2="290" y2="20" stroke="currentColor" stroke-width="1" opacity="0.5" />
+                    <line x1="10" y1="30" x2="290" y2="30" stroke="currentColor" stroke-width="1" opacity="0.5" />
+                    <line x1="10" y1="40" x2="290" y2="40" stroke="currentColor" stroke-width="1" opacity="0.5" />
+                    <line x1="10" y1="50" x2="290" y2="50" stroke="currentColor" stroke-width="1" opacity="0.5" />
+                    <line x1="10" y1="60" x2="290" y2="60" stroke="currentColor" stroke-width="1" opacity="0.5" />
+                    <text x="12" y="58" font-size="34" font-family="serif" fill="currentColor">𝄞</text>
                     <rect v-if="item.id === 'semibreve'" x="135" y="30" width="12" height="6" fill="currentColor" />
-                    <!-- Mínima (retângulo sobre a 3ª linha, y=40, desenhado de 34 a 40) -->
                     <rect v-if="item.id === 'minima'" x="135" y="34" width="12" height="6" fill="currentColor" />
-                    <!-- Semínima -->
                     <text v-if="item.id === 'seminima'" x="135" y="50" font-size="28" font-family="serif" fill="currentColor">𝄽</text>
-                    <!-- Colcheia -->
                     <text v-if="item.id === 'colcheia'" x="135" y="50" font-size="28" font-family="serif" fill="currentColor">𝄾</text>
-                    <!-- Semicolcheia -->
                     <text v-if="item.id === 'semicolcheia'" x="135" y="50" font-size="28" font-family="serif" fill="currentColor">𝄿</text>
-
                     <line x1="10" y1="20" x2="10" y2="60" stroke="currentColor" stroke-width="1.5" />
                     <line x1="290" y1="20" x2="290" y2="60" stroke="currentColor" stroke-width="1.5" />
                   </svg>
                 </div>
               </div>
+
+              <div class="text-body1 text-grey-4">
+                <p v-html="item.description"></p>
+              </div>
             </q-card-section>
           </q-card>
-        </section>
+        </template>
 
-        <!-- LABORATÓRIO DE RITMOS INTERATIVO -->
-        <section id="interativo" class="scroll-target q-mb-xl">
-          <q-card class="border-radius-16 shadow-4 overflow-hidden text-left" :dark="$q.dark.isActive">
-            <div class="card-gradient-header bg-secondary q-pa-lg text-white">
-              <div class="text-h4 text-weight-bold">🔬 Laboratório de Ritmos</div>
-              <div class="text-subtitle1 opacity-80">Monte seu próprio compasso misturando Notas e Silêncios e ouça em tempo real!</div>
+        <!-- Interativo -->
+        <q-card v-if="activeSection === 'interativo'" class="border-radius-16 bg-dark-glass shadow-10 text-white q-mb-xl">
+          <div class="card-gradient-header bg-secondary q-pa-lg text-white">
+            <div class="text-h4 text-weight-bold">🔬 Laboratório de Ritmos</div>
+          </div>
+          <q-card-section class="q-pa-lg">
+            <div class="row justify-around q-col-gutter-md q-my-lg">
+              <div v-for="tIdx in 4" :key="tIdx" class="col-6 col-sm-3 text-center">
+                <q-card
+                  flat bordered
+                  class="composer-block cursor-pointer flex flex-center column q-pa-md border-radius-12"
+                  :class="userRhythm[tIdx - 1] === 'note' ? 'bg-blue-9 border-blue' : 'bg-dark border-grey'"
+                  @click="toggleRhythmBeat(tIdx - 1)"
+                >
+                  <q-icon :name="userRhythm[tIdx - 1] === 'note' ? 'music_note' : 'volume_off'" size="2.5rem" />
+                  <div class="text-subtitle2 q-mt-sm">{{ userRhythm[tIdx - 1] === 'note' ? 'Som' : 'Pausa' }}</div>
+                </q-card>
+              </div>
             </div>
-            <q-card-section class="q-pa-lg">
-              <p class="text-body1">
-                Aqui você pode criar um ritmo customizado de 4 tempos. Escolha para cada tempo se deseja uma <strong>Nota (som)</strong> ou uma <strong>Pausa (silêncio)</strong> e então aperte o play para escutar o metrônomo marcando os tempos enquanto o piano executa sua composição!
-              </p>
-
-              <!-- Grid de Composição -->
-              <div class="row justify-around q-col-gutter-md q-my-lg">
-                <div v-for="tIdx in 4" :key="tIdx" class="col-6 col-sm-3 text-center">
-                  <div class="text-subtitle2 text-weight-bold text-secondary q-mb-sm">Tempo {{ tIdx }}</div>
-                  <q-card
-                    flat
-                    bordered
-                    class="composer-block cursor-pointer flex flex-center column q-pa-md border-radius-12"
-                    :class="{
-                      'active-composer-note bg-primary-light-alpha border-primary': userRhythm[tIdx - 1] === 'note',
-                      'active-composer-rest bg-secondary-light-alpha border-secondary': userRhythm[tIdx - 1] === 'rest',
-                      'pulse-active': labPlaying && labBeat === (tIdx - 1)
-                    }"
-                    @click="toggleRhythmBeat(tIdx - 1)"
-                  >
-                    <q-icon
-                      :name="userRhythm[tIdx - 1] === 'note' ? 'music_note' : 'volume_off'"
-                      size="2.5rem"
-                      :color="userRhythm[tIdx - 1] === 'note' ? 'primary' : 'secondary'"
-                    />
-                    <div class="text-subtitle2 text-weight-bold q-mt-sm">
-                      {{ userRhythm[tIdx - 1] === 'note' ? 'Som 𝅘𝅥' : 'Silêncio 𝄽' }}
-                    </div>
-                    <div class="text-caption text-grey-6">Clique para alternar</div>
-                  </q-card>
-                </div>
-              </div>
-
-              <!-- Controles -->
-              <div class="row justify-center q-gutter-md">
-                <q-btn
-                  :color="labPlaying ? 'negative' : 'primary'"
-                  :icon="labPlaying ? 'stop' : 'play_arrow'"
-                  :label="labPlaying ? 'Parar Reprodução' : 'Tocar Ritmo Criado 🚀'"
-                  rounded
-                  unelevated
-                  class="q-px-xl"
-                  @click="playUserRhythm"
-                />
-                <q-btn
-                  flat
-                  color="grey-7"
-                  icon="refresh"
-                  label="Resetar"
-                  rounded
-                  @click="resetUserRhythm"
-                />
-              </div>
-
-              <div v-if="labPlaying" class="row justify-center q-mt-md text-subtitle1 text-weight-bold text-primary">
-                Metrônomo ativo • Tempo {{ labBeat + 1 }}
-              </div>
-            </q-card-section>
-          </q-card>
-        </section>
-
+            <div class="row justify-center q-gutter-md">
+              <q-btn color="blue-5" :icon="labPlaying ? 'stop' : 'play_arrow'" rounded @click="playUserRhythm" />
+            </div>
+          </q-card-section>
+        </q-card>
       </div>
+
     </div>
   </q-page>
 </template>
@@ -446,161 +362,92 @@ const playUserRhythm = () => {
 
   void playLabSequence();
 };
-
-// --- SCROLL SPY LIVENESS ---
-const handleScroll = () => {
-  // Se chegou próximo ao final da rolagem da página (limite físico do navegador),
-  // ativa automaticamente a última seção (Laboratório de Ritmos / interativo)
-  const isBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 30;
-  if (isBottom) {
-    activeSection.value = sections[sections.length - 1]?.id || 'interativo';
-    return;
-  }
-
-  const scrollTargets = document.querySelectorAll('.scroll-target');
-  let currentSec = 'introducao';
-  const offset = 180; // Margem para mudança ativa
-
-  scrollTargets.forEach((el) => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top <= offset) {
-      currentSec = el.id;
-    }
-  });
-
-  activeSection.value = currentSec;
-};
-
-onMounted(() => {
-  window.addEventListener('scroll', handleScroll, { passive: true });
-});
-
-onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll);
-  stopAllPlaybacks();
-});
 </script>
 
 <style scoped>
 .max-width-container {
-  width: 100%;
-  max-width: 1100px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hex-bg {
+  background-color: #0a0a0a;
+  background-image: 
+    radial-gradient(circle at center, rgba(30, 136, 229, 0.1) 0%, transparent 80%),
+    url("data:image/svg+xml,%3Csvg width='60' height='103.92304845413263' viewBox='0 0 60 103.92304845413263' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 103.92304845413263L0 86.60254037844386L0 51.96152422706631L30 34.64101615137754L60 51.96152422706631L60 86.60254037844386Z' fill='none' stroke='%231a1a1a' stroke-width='1'/%3E%3Cpath d='M30 51.96152422706631L0 34.64101615137754L0 0L30 -17.32050807568877L60 0L60 34.64101615137754Z' fill='none' stroke='%231a1a1a' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 80px 138.56px;
+  background-attachment: fixed;
+}
+
+.bg-dark-glass {
+  background: rgba(20, 25, 35, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.bg-cream {
+  background-color: #e8e2d2;
+}
+
+.tab-card {
+  width: 100px;
+  height: 100px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.tab-card:hover {
+  background: rgba(40, 45, 55, 0.9);
 }
 
 .border-radius-16 {
   border-radius: 16px;
 }
-
 .border-radius-12 {
   border-radius: 12px;
 }
-
 .border-radius-8 {
   border-radius: 8px;
 }
 
-.sticky-sidebar {
-  position: sticky;
-  top: 90px;
-  max-height: calc(100vh - 120px);
+.fake-knob {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1e2430, #10131a);
+  border: 2px solid #000;
+  position: relative;
+}
+.knob-indicator {
+  width: 4px;
+  height: 15px;
+  background-color: #4fc3f7;
+  position: absolute;
+  top: 5px;
+  border-radius: 2px;
+  box-shadow: 0 0 5px #4fc3f7;
 }
 
-.card-gradient-header {
-  background: linear-gradient(135deg, var(--q-primary) 0%, #7e57c2 100%);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
+.glowing-staff-line {
+  position: absolute;
+  width: 80px;
+  height: 4px;
+  background-color: #4fc3f7;
+  box-shadow: 0 0 15px 5px rgba(79, 195, 247, 0.4);
+  top: 28px;
+  left: 110px;
+  border-radius: 2px;
 }
 
-.bg-secondary .card-gradient-header {
-  background: linear-gradient(135deg, var(--q-secondary) 0%, #0097a7 100%);
+.line-height-tight {
+  line-height: 1.2;
 }
 
-.line-height-18 {
-  line-height: 1.7;
+.transition-all {
+  transition: all 0.3s ease;
 }
 
-/* Cores customizadas translúcidas para cards de destaque */
-.bg-primary-light-alpha {
-  background-color: rgba(103, 58, 183, 0.08);
-}
-.bg-secondary-light-alpha {
-  background-color: rgba(0, 188, 212, 0.08);
-}
-.bg-primary-light {
-  background-color: rgba(103, 58, 183, 0.12);
-}
-
-.rest-symbol-display {
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  font-family: serif;
-}
-
-/* Beats pulse indicador */
-.beat-pulse-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  background-color: #eeeeee;
-  color: #757575;
-  transition: all 0.2s ease;
-  flex-direction: column;
-}
-
-.body--dark .beat-pulse-box {
-  background-color: #333333;
-  color: #bdbdbd;
-}
-
-.beat-pulse-box.active-beat {
-  transform: scale(1.1);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-}
-
-.beat-pulse-box.active-beat.note-beat {
-  background-color: var(--q-primary) !important;
-  color: white !important;
-}
-
-.beat-pulse-box.active-beat.rest-beat {
-  background-color: var(--q-secondary) !important;
-  color: white !important;
-}
-
-/* Composer blocks */
-.composer-block {
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  background-color: #fafafa;
-}
-.body--dark .composer-block {
-  background-color: #1d1d1d;
-  border: 1px solid #333;
-}
-.composer-block:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-
-.active-composer-note {
-  border: 2px solid var(--q-primary) !important;
-}
-.active-composer-rest {
-  border: 2px solid var(--q-secondary) !important;
-}
-
-.pulse-active {
-  animation: pulseComposer 0.8s infinite alternate;
-}
-@keyframes pulseComposer {
-  from { transform: scale(1); }
-  to { transform: scale(1.05); border-color: #ff9800 !important; }
-}
-
-.glass-card {
-  backdrop-filter: blur(10px);
+.dark-theme-override {
+  color: white;
 }
 </style>

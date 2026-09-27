@@ -1,53 +1,8 @@
 <template>
   <q-layout view="h lpR fFf">
-    <q-header elevated class="bg-primary text-white" height-hint="98">
+    <q-header elevated reveal class="bg-primary text-white" height-hint="98">
       <q-toolbar>
-        <q-toolbar-title class="flex items-center cursor-pointer" @click="handleTitleClick">
-          <q-avatar class="q-mr-sm">
-            <img src="https://cdn.quasar.dev/logo-v2/svg/logo-mono-white.svg" />
-          </q-avatar>
-          {{ $t('title') }} 🎤
-        </q-toolbar-title>
-
         <q-space />
-
-        <!-- Seletor de Idioma -->
-        <q-btn round flat icon="translate" class="q-mr-sm">
-          <q-menu auto-close>
-            <q-list style="min-width: 150px">
-              <q-item
-                clickable
-                @click="changeLocale('pt-BR')"
-                :active="settingsStore.language === 'pt-BR'"
-              >
-                <q-item-section avatar style="min-width: auto; padding-right: 8px"
-                  >🇧🇷</q-item-section
-                >
-                <q-item-section>Português</q-item-section>
-              </q-item>
-              <q-item
-                clickable
-                @click="changeLocale('en-US')"
-                :active="settingsStore.language === 'en-US'"
-              >
-                <q-item-section avatar style="min-width: auto; padding-right: 8px"
-                  >🇺🇸</q-item-section
-                >
-                <q-item-section>English</q-item-section>
-              </q-item>
-              <q-item
-                clickable
-                @click="changeLocale('es')"
-                :active="settingsStore.language === 'es'"
-              >
-                <q-item-section avatar style="min-width: auto; padding-right: 8px"
-                  >🇪🇸</q-item-section
-                >
-                <q-item-section>Español</q-item-section>
-              </q-item>
-            </q-list>
-          </q-menu>
-        </q-btn>
 
         <!-- User is Authenticated -->
         <div v-if="authStore.isAuthenticated" class="row items-center q-gutter-sm">
@@ -69,6 +24,13 @@
                       authStore.user?.email
                     }}</q-item-label>
                   </q-item-section>
+                </q-item>
+                <q-separator />
+                <q-item clickable @click="settingsDialog = true">
+                  <q-item-section avatar>
+                    <q-icon name="settings" color="primary" />
+                  </q-item-section>
+                  <q-item-section>{{ $t('menu.settings', 'Configurações') }}</q-item-section>
                 </q-item>
                 <q-separator />
                 <q-item clickable class="text-negative" @click="handleLogout">
@@ -140,20 +102,28 @@
         <q-tooltip anchor="center left" self="center right">Teclado de Referência</q-tooltip>
       </q-btn>
     </div>
+
+    <!-- Dialog de Configurações -->
+    <q-dialog v-model="settingsDialog">
+      <ThemeSettings style="width: 700px; max-width: 95vw" />
+    </q-dialog>
   </q-layout>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from 'src/stores/auth-store';
 import { useSettingsStore } from 'src/stores/settings-store';
 import ReferenceKeyboard from 'src/components/ReferenceKeyboard.vue';
+import ThemeSettings from 'src/components/ThemeSettings/ThemeSettings.vue';
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
 const settingsStore = useSettingsStore();
+
+const settingsDialog = ref(false);
 
 const changeLocale = (lang: string) => {
   settingsStore.updateLanguage(lang);

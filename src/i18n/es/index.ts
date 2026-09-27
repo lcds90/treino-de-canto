@@ -17,7 +17,7 @@ export default {
   },
   login: {
     welcome: 'Bienvenido',
-    subtitle: 'Inicie sesión para acceder a sus rutinas de canto',
+    subtitle: 'Inicie sesión para acceder a sus rutinas musicales',
     email: 'Correo electrónico',
     emailRequired: 'El correo electrónico es obligatorio',
     emailInvalid: 'Ingrese un correo electrónico válido',
@@ -37,14 +37,14 @@ export default {
     bannerSubtitle: '¡Pero siéntase libre de entrenar más! 🎶',
   },
   appDescription: [
-    'Tu panel de evolución vocal.',
-    'Entrena tu voz diariamente con nuestras rutinas prácticas.',
-    '¡Mejora tu técnica vocal y canta con más confianza!',
+    'Tu panel de evolución musical.',
+    'Entrena diariamente con nuestras rutinas prácticas.',
+    '¡Mejora tu técnica y toca/canta con más confianza!',
   ],
   workoutTitle: [
-    '🎧 ¡Hora de soltar la voz! 🎶',
-    '🎤 ¡Prepara tu micrófono y cantemos!',
-    '🎵 ¡Dedica unos minutos a tu voz hoy!',
+    '🎧 ¡Hora de la práctica musical! 🎶',
+    '🎤 ¡Prepara tu instrumento o voz!!',
+    '🎵 ¡Dedica unos minutos a la música hoy!',
   ],
-  title: 'Rutina de Canto',
+  title: 'Rutina Musical',
 };

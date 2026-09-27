@@ -17,7 +17,7 @@ export default {
   },
   login: {
     welcome: 'Bem-vindo',
-    subtitle: 'Faça login para acessar suas rotinas de canto',
+    subtitle: 'Faça login para acessar suas rotinas musicais',
     email: 'E-mail',
     emailRequired: 'O e-mail é obrigatório',
     emailInvalid: 'Digite um e-mail válido',
@@ -37,14 +37,14 @@ export default {
     bannerSubtitle: 'Mas sinta-se livre para treinar mais! 🎶',
   },
   appDescription: [
-    'Seu painel de evolução vocal.',
-    'Treine sua voz diariamente com nossas rotinas práticas.',
-    'Aprimore sua técnica vocal e cante com mais confiança!',
+    'Seu painel de evolução musical.',
+    'Treine diariamente com nossas rotinas práticas.',
+    'Aprimore sua técnica e toque/cante com mais confiança!',
   ],
   workoutTitle: [
-    '🎧 Hora de Soltar a Voz! 🎶',
-    '🎤 Prepare seu microfone e vamos cantar!',
-    '🎵 Dedique alguns minutos para a sua voz hoje!',
+    '🎧 Hora da Prática Musical! 🎶',
+    '🎤 Prepare seu instrumento ou voz!!',
+    '🎵 Dedique alguns minutos para a música hoje!',
   ],
-  title: 'Rotina de Canto',
+  title: 'Rotina Musical',
 };

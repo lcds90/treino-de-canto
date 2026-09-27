@@ -21,168 +21,149 @@
             @update:model-value="onPlatformChange"
           />
 
-          <!-- 2. Título do Exercício -->
-          <q-input
-            v-model="formData.title"
-            label="Título do Exercício *"
-            outlined
-            dense
-            color="primary"
-            :rules="[(val) => !!val || 'O título é obrigatório']"
-          />
-
-          <!-- 2.5 Ordem do Exercício -->
-          <q-input
-            v-model.number="formData.order"
-            type="number"
-            label="Ordem"
-            outlined
-            dense
-            color="primary"
-          />
-
-          <!-- Configurações Musicais (BPM, Duração das Notas, Silêncios) -->
-          <div v-if="isVocalExercise" class="q-gutter-y-sm q-pt-xs">
+          <div v-if="formData.platform" class="q-gutter-y-md">
+            <!-- 2. Título do Exercício -->
             <q-input
-              v-model.number="formData.bpm"
-              type="number"
-              label="BPM (Tempo) *"
+              v-model="formData.title"
+              label="Título do Exercício *"
               outlined
               dense
               color="primary"
-              :rules="[
-                (val) => !!val || 'BPM é obrigatório',
-                (val) => (val >= 40 && val <= 240) || 'BPM entre 40 e 240'
-              ]"
+              :rules="[(val) => !!val || 'O título é obrigatório']"
             />
-            <q-select
-              v-model="formData.noteDuration"
-              :options="noteDurationOptions"
-              label="Duração das Notas *"
+
+            <!-- 2.5 Ordem do Exercício -->
+            <q-input
+              v-model.number="formData.order"
+              type="number"
+              label="Ordem"
               outlined
               dense
-              emit-value
-              map-options
+              color="primary"
             />
-            <div class="q-mt-sm">
-              <q-checkbox
-                v-model="formData.includeRests"
-                label="Incluir Figuras de Silêncio (Pausas) 𝄾"
+
+            <!-- Configurações Musicais (BPM, Duração das Notas, Silêncios) -->
+            <div v-if="isVocalExercise" class="q-gutter-y-sm q-pt-xs">
+              <q-input
+                v-model.number="formData.bpm"
+                type="number"
+                label="BPM (Tempo) *"
+                outlined
                 dense
                 color="primary"
+                :rules="[
+                  (val) => !!val || 'BPM é obrigatório',
+                  (val) => (val >= 40 && val <= 240) || 'BPM entre 40 e 240'
+                ]"
               />
+              <q-select
+                v-model="formData.noteDuration"
+                :options="noteDurationOptions"
+                label="Duração das Notas *"
+                outlined
+                dense
+                emit-value
+                map-options
+              />
+              <div class="q-mt-sm">
+                <q-checkbox
+                  v-model="formData.includeRests"
+                  label="Incluir Figuras de Silêncio (Pausas) 𝄾"
+                  dense
+                  color="primary"
+                />
+              </div>
             </div>
+
+            <!-- 3. Link (mediaUrl) - Ocultado para Exercícios Vocais Locais -->
+            <q-input
+              v-if="!isVocalExercise"
+              v-model="formData.mediaUrl"
+              label="Link do Vídeo/Curso *"
+              outlined
+              dense
+              placeholder="https://..."
+              :rules="[(val) => !!val || 'O link é obrigatório']"
+            />
+
+            <!-- Seção de Marcações de Tempo (Apenas para YouTube) -->
+            <section v-if="formData.platform === 'youtube'">
+              <div class="text-subtitle2 text-weight-bold text-primary q-mb-xs">
+                Seções do Vídeo (Timestamps) ⏱️
+              </div>
+              <div class="text-caption text-grey-7 q-mb-md">
+                Adicione marcações para saltar rapidamente para partes do vídeo durante o treino.
+              </div>
+
+              <!-- Lista de Timestamps Existentes -->
+              <q-list v-if="formData.timestamps && formData.timestamps.length" bordered separator class="rounded-borders q-mb-md">
+                <q-item v-for="ts in formData.timestamps" :key="ts.id" class="q-py-xs">
+                  <q-item-section>
+                    <q-item-label class="text-weight-medium">{{ ts.label }}</q-item-label>
+                    <q-item-label caption class="text-secondary">{{ formatSeconds(ts.time) }}</q-item-label>
+                  </q-item-section>
+                  <q-item-section side>
+                    <q-btn flat round dense color="negative" icon="delete" size="sm" @click="removeTimestamp(ts.id)" />
+                  </q-item-section>
+                </q-item>
+              </q-list>
+
+              <!-- Adicionar Novo Timestamp -->
+              <div class="row q-col-gutter-sm items-start">
+                <div class="col-5">
+                  <q-input
+                    v-model="newTimestampLabel"
+                    label="Rótulo (ex: Aquecimento)"
+                    outlined
+                    dense
+                    hide-bottom-space
+                    color="primary"
+                  />
+                </div>
+                <div class="col-5">
+                  <q-input
+                    v-model="newTimestampTime"
+                    label="Tempo (MM:SS ou s)"
+                    placeholder="01:30 ou 90"
+                    outlined
+                    dense
+                    hide-bottom-space
+                    color="primary"
+                    :rules="[validateTimeRule]"
+                  />
+                </div>
+                <div class="col-2 text-right">
+                  <q-btn
+                    color="primary"
+                    icon="add"
+                    unelevated
+                    dense
+                    style="height: 40px; width: 100%;"
+                    @click="addTimestamp"
+                  >
+                    <q-tooltip>Adicionar seção</q-tooltip>
+                  </q-btn>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. Instruções - Ocultado se for Vocalize/Melisma -->
+            <q-input
+              v-if="!isVocalExercise"
+              v-model="formData.instructions"
+              type="textarea"
+              label="Instruções"
+              outlined
+              dense
+              autogrow
+            />
           </div>
-
-          <!-- 3. Link (mediaUrl) - Ocultado para Exercícios Vocais Locais -->
-          <q-input
-            v-if="!isVocalExercise"
-            v-model="formData.mediaUrl"
-            label="Link do Vídeo/Curso *"
-            outlined
-            dense
-            placeholder="https://..."
-            :rules="[(val) => !!val || 'O link é obrigatório']"
-          />
-
-          <!-- Seção de Marcações de Tempo (Apenas para YouTube) -->
-          <section v-if="formData.platform === 'youtube'">
-            <div class="text-subtitle2 text-weight-bold text-primary q-mb-xs">
-              Seções do Vídeo (Timestamps) ⏱️
-            </div>
-            <div class="text-caption text-grey-7 q-mb-md">
-              Adicione marcações para saltar rapidamente para partes do vídeo durante o treino.
-            </div>
-
-            <!-- Lista de Timestamps Existentes -->
-            <q-list v-if="formData.timestamps && formData.timestamps.length" bordered separator class="rounded-borders q-mb-md">
-              <q-item v-for="ts in formData.timestamps" :key="ts.id" class="q-py-xs">
-                <q-item-section>
-                  <q-item-label class="text-weight-medium">{{ ts.label }}</q-item-label>
-                  <q-item-label caption class="text-secondary">{{ formatSeconds(ts.time) }}</q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-btn flat round dense color="negative" icon="delete" size="sm" @click="removeTimestamp(ts.id)" />
-                </q-item-section>
-              </q-item>
-            </q-list>
-
-            <!-- Adicionar Novo Timestamp -->
-            <div class="row q-col-gutter-sm items-start">
-              <div class="col-5">
-                <q-input
-                  v-model="newTimestampLabel"
-                  label="Rótulo (ex: Aquecimento)"
-                  outlined
-                  dense
-                  hide-bottom-space
-                  color="primary"
-                />
-              </div>
-              <div class="col-5">
-                <q-input
-                  v-model="newTimestampTime"
-                  label="Tempo (MM:SS ou s)"
-                  placeholder="01:30 ou 90"
-                  outlined
-                  dense
-                  hide-bottom-space
-                  color="primary"
-                  :rules="[validateTimeRule]"
-                />
-              </div>
-              <div class="col-2 text-right">
-                <q-btn
-                  color="primary"
-                  icon="add"
-                  unelevated
-                  dense
-                  style="height: 40px; width: 100%;"
-                  @click="addTimestamp"
-                >
-                  <q-tooltip>Adicionar seção</q-tooltip>
-                </q-btn>
-              </div>
-            </div>
-          </section>
-
-          <!-- 4. Instruções - Ocultado se for Vocalize/Melisma -->
-          <q-input
-            v-if="!isVocalExercise"
-            v-model="formData.instructions"
-            type="textarea"
-            label="Instruções"
-            outlined
-            dense
-            autogrow
-          />
         </q-form>
       </q-card-section>
 
       <q-card-actions align="right" class="text-primary q-pb-md q-pr-md q-pt-none">
         <q-btn flat label="Cancelar" color="grey-7" @click="handleCancel" />
-        <q-btn-dropdown
-          v-if="!isEditMode"
-          split
-          class="glossy"
-          color="positive"
-          :label="dialogLabel.confirm"
-          @click="() => handleSave()"
-        >
-          <q-list>
-            <q-item clickable @click="() => handleSave(true)">
-              <q-item-section avatar>
-                <q-avatar icon="save" color="positive" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Salvar e adicionar outro</q-item-label>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
-
         <q-btn
-          v-else
           ref="saveBtnRef"
           unelevated
           color="positive"
@@ -190,6 +171,7 @@
           class="text-weight-bold shadow-3"
           @click="() => handleSave()"
           :loading="isSaving"
+          :disable="!formData.platform"
         />
       </q-card-actions>
     </q-card>
@@ -222,10 +204,10 @@ const dialogLabel = computed(() => ({
 }));
 
 const initialForm = (): Omit<RoutineTask, 'id' | 'createdAt' | 'updatedAt'> => ({
-  title: 'Exercício de Vocalize',
-  platform: 'vocalize',
+  title: '',
+  platform: '' as any,
   mediaUrl: '',
-  instructions: 'Siga o guia de notas subindo e descendo o tom para aquecer sua voz.',
+  instructions: '',
   bpm: 120,
   noteDuration: 'quarter',
   includeRests: false,
@@ -367,6 +349,8 @@ const noteDurationOptions = [
 ];
 
 const onPlatformChange = (val: string) => {
+  formRef.value?.resetValidation();
+  
   if (val === 'vocalize') {
     formData.title = 'Exercício de Vocalize';
     formData.instructions = 'Siga o guia de notas subindo e descendo o tom para aquecer sua voz.';

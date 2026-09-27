@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md flex flex-center">
+  <q-page class="q-pa-md flex flex-center hex-bg">
     <div class="metronome-wrapper" ref="containerRef">
       <!-- Single Unified Container -->
       <q-card class="metronome-card shadow-6 q-pa-lg animated-card">
@@ -177,7 +177,7 @@
             <!-- Traditional Mechanical Metronome SVG Visualizer -->
             <div class="pendulum-outer-container relative-position q-py-sm">
               <div class="pendulum-container flex justify-center items-center">
-                <svg width="200" height="150" viewBox="0 0 200 150" class="mechanical-metronome-svg">
+                <svg width="100%" height="280" viewBox="0 0 200 150" class="mechanical-metronome-svg">
                   <!-- Outer Body Shadow -->
                   <path
                     d="M 60,10 L 140,10 L 175,135 L 25,135 Z"
@@ -747,7 +747,7 @@ onUnmounted(() => {
 
 <style scoped>
 .metronome-wrapper {
-  max-width: 480px;
+  max-width: 500px;
   width: 100%;
 }
 
@@ -759,6 +759,16 @@ onUnmounted(() => {
   flex-direction: column;
   justify-content: center;
   transition: min-height 0.3s ease;
+  background: linear-gradient(145deg, #1e2430, #12151c);
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  color: #fff;
+}
+
+body.body--light .metronome-card {
+  /* Override light mode to keep the cool dark UI */
+  background: linear-gradient(145deg, #1e2430, #12151c);
+  color: #fff;
 }
 
 .font-monospace {
@@ -767,6 +777,7 @@ onUnmounted(() => {
 
 .timer-progress {
   transition: transform 0.3s ease;
+  filter: drop-shadow(0 0 10px rgba(30, 136, 229, 0.4));
 }
 .timer-progress:hover {
   transform: scale(1.02);
@@ -775,17 +786,18 @@ onUnmounted(() => {
 .play-start-btn {
   height: 52px;
   font-weight: bold;
+  background: linear-gradient(145deg, #1e88e5, #1565c0) !important;
 }
 
 .bpm-adj-btn {
   min-width: 50px;
   font-weight: bold;
+  background-color: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+  color: #aaa !important;
 }
 
 .border-top {
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-}
-body.body--dark .border-top {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -798,72 +810,65 @@ body.body--dark .border-top {
 }
 .fade-switch-enter-from {
   opacity: 0;
-  transform: translateY(12px);
+  transform: scale(0.96) translateY(5px);
 }
 .fade-switch-leave-to {
   opacity: 0;
-  transform: translateY(-12px);
+  transform: scale(1.04) translateY(-5px);
 }
 
-/* Transitions classes for custom toggle input */
 .fade-slide-enter-active,
 .fade-slide-leave-active {
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  transition: opacity 0.3s, transform 0.3s;
 }
 .fade-slide-enter-from,
 .fade-slide-leave-to {
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(-10px);
 }
 
-/* Mechanical visualizer outer container */
+/* Base Hex Background styling */
+:global(.hex-bg) {
+  background-color: #0a0a0a;
+  background-image: 
+    radial-gradient(circle at center, rgba(30, 136, 229, 0.1) 0%, transparent 80%),
+    url("data:image/svg+xml,%3Csvg width='60' height='103.92304845413263' viewBox='0 0 60 103.92304845413263' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 103.92304845413263L0 86.60254037844386L0 51.96152422706631L30 34.64101615137754L60 51.96152422706631L60 86.60254037844386Z' fill='none' stroke='%231a1a1a' stroke-width='1'/%3E%3Cpath d='M30 51.96152422706631L0 34.64101615137754L0 0L30 -17.32050807568877L60 0L60 34.64101615137754Z' fill='none' stroke='%231a1a1a' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 80px 138.56px;
+  background-attachment: fixed;
+}
+
+/* Mechanical Metronome */
 .pendulum-outer-container {
-  background: rgba(0, 0, 0, 0.02);
-  border-radius: 12px;
-  border: 1px dashed rgba(0, 0, 0, 0.05);
-}
-body.body--dark .pendulum-outer-container {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(255, 255, 255, 0.05);
-}
-
-.pendulum-container {
-  height: 145px;
-  position: relative;
+  perspective: 600px;
+  margin-top: -30px; /* Pull it closer to the timer ring */
 }
 
 .mechanical-metronome-svg {
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.08));
-  overflow: visible;
+  filter: drop-shadow(0 15px 25px rgba(0,0,0,0.7));
 }
 
-/* Beat indicators styling */
+/* LED Dots */
 .beat-indicator-dot {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: #ccc;
-  opacity: 0.3;
-  transition: all 0.08s ease;
-}
-body.body--dark .beat-indicator-dot {
-  background: #444;
+  background-color: #333;
+  box-shadow: inset 0 2px 3px rgba(0,0,0,0.5);
+  transition: all 0.05s ease;
 }
 
 .beat-indicator-dot.active {
-  opacity: 1;
-  transform: scale(1.2);
-  background: var(--q-secondary);
-  box-shadow: 0 0 8px var(--q-secondary);
+  background-color: var(--q-secondary);
+  box-shadow: 0 0 10px var(--q-secondary), inset 0 -1px 3px rgba(0,0,0,0.2);
 }
+
 .beat-indicator-dot.active.accent {
-  background: var(--q-accent);
-  box-shadow: 0 0 8px var(--q-accent);
+  background-color: var(--q-primary);
+  box-shadow: 0 0 15px var(--q-primary), inset 0 -1px 3px rgba(0,0,0,0.2);
 }
 
 .text-mini {
-  font-size: 0.65rem;
+  font-size: 10px;
+  letter-spacing: 1px;
 }
 </style>

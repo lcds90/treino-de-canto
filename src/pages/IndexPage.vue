@@ -1,69 +1,64 @@
 <template>
-  <q-page class="q-pa-md">
-    <div class="row justify-center q-mb-xl q-mt-lg">
-      <div class="col-12 col-md-8 text-center" ref="heroRef">
-        <h1 class="text-h3 text-weight-bolder text-primary q-mb-sm">
-          {{ $t('title') }}
-        </h1>
-        <p class="text-subtitle1">{{ appDescription }}</p>
-        <theme-settings-button />
-      </div>
-    </div>
+  <q-page class="q-pa-md max-width-container mx-auto">
+    <div class="q-mb-xl q-mt-lg" ref="heroRef">
+      <h1 class="text-h4 text-weight-bold text-white q-mb-xl">
+        Você está evoluindo, {{ authStore.user?.email ? authStore.user.email.split('@')[0] : 'Cantor' }}!
+      </h1>
 
-    <div class="row q-col-gutter-lg justify-center q-mb-xl max-width-container mx-auto">
-      <div class="col-12 col-sm-4">
-        <StreakCard :streak="currentStreak" class="q-mb-sm" />
-        <best-day-card :best-day="bestDay" />
-      </div>
-
-      <div class="col-12 col-sm-8">
-        <PerformanceChart :chartData="weeklyChartData" />
-      </div>
-    </div>
-
-    <div class="row justify-center items-center q-mb-xl">
-      <transition
-        appear
-        enter-active-class="animated bounceInDown"
-        leave-active-class="animated fadeOut"
-      >
-        <div v-show="workoutStore.hasTrainedToday" class="row justify-center q-mr-sm">
-          <div class="text-center q-mb-sm">
-            <div class="text-h5 text-weight-bolder text-positive flex flex-center justify-center">
-              <q-icon name="emoji_events" size="md" class="q-mr-sm" />
-              Treino de hoje foi concluído!
-            </div>
-            <div :class="$q.dark.isActive ? 'text-grey-4' : 'text-grey-7'" class="text-caption">
-              Excelente trabalho! O seu progresso já está salvo no histórico.
-            </div>
-          </div>
-
-          <TodayWorkoutSummary />
+      <!-- Incentivo à Prática -->
+      <div class="text-h6 text-white q-mb-sm">Incentivo à Prática</div>
+      <div class="row q-col-gutter-md q-mb-lg">
+        <div class="col-12 col-md-6">
+          <q-card class="bg-transparent border-white-1 rounded-borders q-pa-md flex flex-center" style="height: 100%;">
+            <div class="text-h6 text-weight-bold text-white">🔥 Inicie sua sequência de treinos! 🔥</div>
+          </q-card>
         </div>
-      </transition>
-      <div class="row justify-center items-center">
-        <q-btn
-          ref="btnRef"
-          color="secondary"
-          text-color="white"
-          size="xl"
-          rounded
-          unelevated
-          class="study-btn shadow-4"
-          @click="startStudy"
-          v-test="'start-study-btn'"
-        >
-          <span class="text-weight-bold text-h6">
-            {{ workoutStore.hasTrainedToday ? 'Treinar Novamente' : 'Começar Treino' }} 🚀
-          </span>
-        </q-btn>
+        <div class="col-12 col-md-6">
+          <q-card class="bg-transparent border-white-1 rounded-borders q-pa-md flex flex-center" style="height: 100%;">
+            <div class="text-h6 text-white">Última Ofensiva Conquistada: <span class="text-weight-bold">{{ currentStreak }} dias</span></div>
+          </q-card>
+        </div>
       </div>
-    </div>
 
-    <div class="row justify-center max-width-container mx-auto" ref="historyRef">
-      <div class="col-12">
-        <WorkoutHistoryTable />
+      <!-- Seu Desempenho e Botão -->
+      <div class="row q-col-gutter-md q-mb-xl">
+        <div class="col-12 col-md-8">
+          <q-card class="bg-transparent border-white-1 rounded-borders q-pa-md">
+            <div class="row justify-between items-center q-mb-md">
+              <div class="text-h6 text-white">Seu Desempenho (Visão por Gráfico)</div>
+              <div class="row">
+                <q-btn outline color="white" label="Gráfico (padrão)" class="rounded-borders q-mr-sm" size="sm" />
+                <q-btn outline color="white" label="Lista" class="rounded-borders" size="sm" />
+              </div>
+            </div>
+            <PerformanceChart :chartData="weeklyChartData" />
+          </q-card>
+        </div>
+        <div class="col-12 col-md-4 flex flex-center">
+          <q-btn
+            ref="btnRef"
+            color="teal-4"
+            text-color="dark"
+            size="xl"
+            rounded
+            unelevated
+            class="study-btn full-width shadow-4 text-weight-bold"
+            @click="startStudy"
+            v-test="'start-study-btn'"
+          >
+            {{ workoutStore.hasTrainedToday ? 'TREINAR NOVAMENTE' : 'COMEÇAR TREINO' }} 🚀
+          </q-btn>
+        </div>
       </div>
+
+      <!-- Histórico de Treinos -->
+      <div class="q-mb-xl">
+        <q-card class="bg-transparent border-white-1 rounded-borders q-pa-md">
+          <div class="text-h6 text-white q-mb-md">Histórico de Treinos</div>
+<!--           <WorkoutHistoryTable /> -->
+        </q-card>
+      </div>
+
     </div>
   </q-page>
 </template>
@@ -76,39 +71,29 @@ import { useQuasar } from 'quasar';
 import { storeToRefs } from 'pinia';
 import { useWorkoutStore } from 'src/stores/workout-store';
 import { useMetricsStore } from 'src/stores/metrics-store';
+import { useAuthStore } from 'src/stores/auth-store';
 
-import StreakCard from 'src/components/StreakCard.vue';
 import PerformanceChart from 'src/components/PerformanceChart.vue';
-import WorkoutHistoryTable from 'src/components/WorkoutHistory.vue';
-import BestDayCard from 'src/components/BestDayCard.vue';
-import { useSettingsStore } from 'src/stores/settings-store';
-import ThemeSettingsButton from 'src/components/ThemeSettings/ThemeSettingsButton.vue';
+/* import WorkoutHistoryTable from 'src/components/WorkoutHistoryTable.vue'; */
 
 const $q = useQuasar();
 const router = useRouter();
 
 const workoutStore = useWorkoutStore();
 const metricsStore = useMetricsStore();
-const settingsStore = useSettingsStore();
+const authStore = useAuthStore();
 
-const { bestDay, currentStreak, weeklyChartData } = storeToRefs(metricsStore);
-const { appDescription } = storeToRefs(settingsStore);
+const { currentStreak, weeklyChartData } = storeToRefs(metricsStore);
 
 const heroRef = ref<HTMLElement | null>(null);
 const btnRef = ref<any | null>(null);
-const historyRef = ref<any | null>(null);
 
 onMounted(() => {
   setTimeout(() => {
-    if (heroRef.value && btnRef.value && historyRef.value) {
+    if (heroRef.value && btnRef.value) {
       const tl = gsap.timeline();
       tl.from(heroRef.value, { y: -30, opacity: 0, duration: 0.8, ease: 'power3.out' })
-        .from(btnRef.value.$el, { duration: 0.6, ease: 'back.out(1.5)' }, '-=0.4')
-        .from(
-          historyRef.value?.$el || historyRef.value,
-          { y: 30, opacity: 0, duration: 0.6 },
-          '-=0.2',
-        );
+        .from(btnRef.value.$el, { duration: 0.6, ease: 'back.out(1.5)' }, '-=0.4');
 
       gsap.to(btnRef.value.$el, {
         y: -5,
@@ -141,9 +126,16 @@ const startStudy = () => {
 
 <style scoped>
 .max-width-container {
-  max-width: 900px;
+  max-width: 1000px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.border-white-1 {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+body.body--light .border-white-1 {
+  border: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 .study-btn {
@@ -151,9 +143,18 @@ const startStudy = () => {
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
+  border-radius: 8px;
 }
 .study-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Adjust text colors for light mode fallback */
+body.body--light .text-white {
+  color: #333 !important;
+}
+body.body--light .bg-transparent {
+  background-color: transparent !important;
 }
 </style>

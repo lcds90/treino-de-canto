@@ -122,3 +122,10 @@ A aplicação deve escolher aleatoriamente frases do i18n para exibição da des
 - **GIVEN** que o usuário está navegando no aplicativo e tem o idioma `en-US` configurado
 - **WHEN** o usuário visualiza o banner de treinos
 - **THEN** os textos do banner e subtítulo do treino devem ser exibidos de forma estática traduzidos conforme o arquivo de tradução do inglês, sem depender de valores cadastrados na store do Pinia ou no banco de dados Firestore
+
+### Requirement: Traduções com Contexto Generalizado
+O sistema SHALL prover as traduções com contexto generalizado de "Rotina musical" ao invés de estritamente "Canto".
+
+#### Scenario: Renderização de Textos Globais
+- **WHEN** o app for carregado
+- **THEN** os textos e chaves de tradução devem exibir "Rotina musical" (ou equivalentes genéricos de prática) em vez de focar apenas no canto

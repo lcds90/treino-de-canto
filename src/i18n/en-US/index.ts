@@ -17,7 +17,7 @@ export default {
   },
   login: {
     welcome: 'Welcome',
-    subtitle: 'Log in to access your singing routines',
+    subtitle: 'Log in to access your musical routines',
     email: 'Email',
     emailRequired: 'Email is required',
     emailInvalid: 'Enter a valid email address',
@@ -37,14 +37,14 @@ export default {
     bannerSubtitle: 'But feel free to train some more! 🎶',
   },
   appDescription: [
-    'Your vocal evolution dashboard.',
-    'Train your voice daily with our practical routines.',
-    'Improve your vocal technique and sing with more confidence!',
+    'Your musical evolution dashboard.',
+    'Train daily with our practical routines.',
+    'Improve your technique and play/sing with more confidence!',
   ],
   workoutTitle: [
-    '🎧 Time to release your voice! 🎶',
-    "🎤 Get your microphone ready and let's sing!",
-    '🎵 Dedicate a few minutes to your voice today!',
+    '🎧 Time for musical practice! 🎶',
+    "🎤 Get your instrument or voice ready!!",
+    '🎵 Dedicate a few minutes to music today!',
   ],
-  title: 'Singing Routine',
+  title: 'Musical Routine',
 };
